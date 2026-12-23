@@ -94,8 +94,8 @@
         .cute-tree-text {
             font-family: 'Baloo 2', sans-serif;
             font-weight: 800;
-            letter-spacing: 0.14em;
-            line-height: 1.08;
+            letter-spacing: 0.16em;
+            line-height: 0.96;
             white-space: nowrap;
             color: #ffffff;
             -webkit-text-stroke: 5px #16a34a;
@@ -114,52 +114,40 @@
         }
         .cute-tree-text.show {
             opacity: 1;
-            transform: translateY(0) scaleX(1.18) scaleY(1);
+            transform: translateY(0) scaleX(1.28) scaleY(1);
         }
-        /* Đỉnh cây chữ P ruột trắng + viền tím neon đậm dày */
+        /* Đỉnh cây chữ Y ruột trắng + viền tím neon đậm dày, phát sáng mạnh */
         .cute-tree-peak {
             color: #ffffff;
             -webkit-text-stroke: 6px #9333ea;
             paint-order: stroke fill;
             text-shadow:
-                0 0 10px rgba(216, 180, 254, 1),
-                0 0 22px rgba(192, 132, 252, 0.95),
-                0 0 40px rgba(168, 85, 247, 0.85);
+                0 0 14px rgba(255, 255, 255, 1),
+                0 0 28px rgba(216, 180, 254, 1),
+                0 0 48px rgba(192, 132, 252, 0.95),
+                0 0 70px rgba(168, 85, 247, 0.9);
             filter:
-                drop-shadow(0 0 8px rgba(216, 180, 254, 1))
-                drop-shadow(0 0 20px rgba(192, 132, 252, 0.95));
+                drop-shadow(0 0 10px rgba(216, 180, 254, 1))
+                drop-shadow(0 0 24px rgba(192, 132, 252, 0.95));
             letter-spacing: 0;
             margin-bottom: 0;
         }
         .cute-tree-peak.show {
             transform: translateY(0) scale(1);
         }
-        /* Đỉnh cây chữ P ruột trắng + viền tím neon đậm dày */
-        .cute-tree-peak {
-            color: #ffffff;
-            -webkit-text-stroke: 6px #9333ea;
-            paint-order: stroke fill;
-            text-shadow:
-                0 0 10px rgba(216, 180, 254, 1),
-                0 0 22px rgba(192, 132, 252, 0.95),
-                0 0 40px rgba(168, 85, 247, 0.85);
-            filter:
-                drop-shadow(0 0 8px rgba(216, 180, 254, 1))
-                drop-shadow(0 0 20px rgba(192, 132, 252, 0.95));
-            margin-bottom: 0;
-        }
-        /* Ngôi sao bao quanh chữ P ở đỉnh cây */
+        /* Ngôi sao to và phát sáng mạnh bao quanh chữ Y ở đỉnh cây */
         .star-peak-wrapper {
             position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 92px;
-            height: 92px;
-            margin-bottom: 2px;
+            width: 112px;
+            height: 112px;
+            margin-bottom: -4px;
             opacity: 0;
             transform: scale(0.6) rotate(-12deg);
             transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            flex-shrink: 0;
         }
         .star-peak-wrapper.show {
             opacity: 1;
@@ -170,19 +158,22 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.95)) drop-shadow(0 0 26px rgba(192, 132, 252, 0.8));
+            filter:
+                drop-shadow(0 0 16px rgba(254, 240, 138, 1))
+                drop-shadow(0 0 34px rgba(250, 204, 21, 0.95))
+                drop-shadow(0 0 58px rgba(192, 132, 252, 0.9));
             animation: starPulse 2.4s ease-in-out infinite;
         }
         @keyframes starPulse {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.07); }
+            50% { transform: scale(1.09); }
         }
-        /* Gốc cây bằng hạt tuyết màu nâu cho cây thông chữ ở Trang 2 */
+        /* Gốc cây bằng hạt tuyết màu nâu (cao hơn +0.75cm, rộng hơn +1cm) */
         .cute-tree-trunk {
             position: relative;
-            width: 86px;
-            height: 11vh;
-            min-height: 45px;
+            width: 124px;
+            height: calc(11vh + 28px);
+            min-height: 73px;
             margin-top: 2px;
             opacity: 0;
             transform: translateY(10px) scale(0.95);
@@ -198,19 +189,19 @@
             height: 100%;
             display: block;
         }
-        /* Trạng thái thu nhỏ và di chuyển sang góc trái, gốc chạm nền tuyết */
+        /* Trạng thái thu nhỏ vừa phải và di chuyển sang góc trái, gốc chạm nền tuyết */
         #cuteTreeContainer {
             transform-origin: bottom center;
             transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
             position: relative;
         }
         #cuteTreeContainer.move-left {
-            transform: translateX(-28vw) scale(0.62);
+            transform: translateX(-28vw) scale(0.78);
             transform-origin: bottom center;
         }
         @media (max-width: 640px) {
             #cuteTreeContainer.move-left {
-                transform: translateX(-18vw) scale(0.55);
+                transform: translateX(-18vw) scale(0.68);
             }
         }
 
@@ -310,9 +301,270 @@
         #stickmanK.is-waving .limb-arm-front {
             animation: armWaveHello 0.55s infinite ease-in-out;
         }
+
+        /* Nhắc xoay ngang màn hình khi mở trên điện thoại ở chế độ dọc */
+        #rotateNotice {
+            display: none;
+        }
+        @media (max-width: 767px) and (orientation: portrait) {
+            #rotateNotice {
+                display: flex;
+            }
+        }
+        @keyframes phoneRotateAnim {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-90deg); }
+        }
+        .phone-rotate-icon {
+            animation: phoneRotateAnim 2.2s ease-in-out infinite;
+        }
+
+        /* Tối ưu lại kích thước cây thông & stickman khi xoay ngang điện thoại */
+        @media (orientation: landscape) and (max-height: 520px) {
+            .star-peak-wrapper {
+                width: 72px;
+                height: 72px;
+            }
+            .cute-tree-text {
+                font-size: 0.78rem !important;
+            }
+        }
+
+        /* Khung phát nhạc mini (nhac2.mp3) nằm căn chính giữa ngay phía trên đầu chú Stickman K */
+        #miniMusicPlayer {
+            position: fixed;
+            left: calc(56vw + 42px);
+            bottom: calc(4.5vh + 138px);
+            z-index: 45;
+            width: 268px;
+            background: rgba(120, 125, 132, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            opacity: 0;
+            transform: translateX(-50%) translateY(14px) scale(0.92);
+            pointer-events: none;
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #miniMusicPlayer.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        @media (max-width: 640px) {
+            #miniMusicPlayer {
+                width: 216px;
+                left: calc(62vw + 42px);
+                bottom: calc(4.5vh + 132px);
+                padding: 8px 10px;
+                gap: 8px;
+            }
+        }
+        @media (orientation: landscape) and (max-height: 520px) {
+            #miniMusicPlayer {
+                width: 216px;
+                left: calc(56vw + 33px);
+                bottom: calc(5vh + 112px);
+                padding: 8px 10px;
+                gap: 8px;
+            }
+        }
+        .mini-cover {
+            width: 74px;
+            height: 74px;
+            border-radius: 12px;
+            background: #ffffff;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        .mini-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        @media (max-width: 640px) {
+            .mini-cover {
+                width: 56px;
+                height: 56px;
+                font-size: 22px;
+            }
+        }
+        /* Thanh trượt tiến trình & âm lượng cho khung nhạc mini */
+        .mini-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            outline: none;
+            cursor: pointer;
+        }
+        .mini-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+        }
+        .mini-slider::-moz-range-thumb {
+            width: 10px;
+            height: 10px;
+            border: none;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        /* Lời chúc Giáng sinh chạy từng chữ cái màu vàng neon lấp lánh phía trên khung nhạc */
+        #neonWishBox {
+            position: fixed;
+            left: calc(56vw + 42px);
+            bottom: calc(4.5vh + 266px);
+            z-index: 44;
+            width: min(58vw, 720px);
+            max-height: none;
+            overflow: visible;
+            transform: translateX(-50%);
+            padding: 4px 12px;
+            text-align: center;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: clamp(11px, 1.05vw, 14px);
+            font-weight: 700;
+            line-height: 1.42;
+            color: #fef08a;
+            text-shadow:
+                0 0 6px rgba(254, 240, 138, 0.95),
+                0 0 14px rgba(250, 204, 21, 0.85),
+                0 0 26px rgba(234, 179, 8, 0.7);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        #neonWishBox.show {
+            opacity: 1;
+            animation: neonWishSparkle 2.2s ease-in-out infinite;
+        }
+        @keyframes neonWishSparkle {
+            0%, 100% {
+                filter: brightness(1);
+                text-shadow:
+                    0 0 6px rgba(254, 240, 138, 0.95),
+                    0 0 14px rgba(250, 204, 21, 0.85),
+                    0 0 26px rgba(234, 179, 8, 0.7);
+            }
+            50% {
+                filter: brightness(1.18);
+                text-shadow:
+                    0 0 10px rgba(255, 255, 255, 1),
+                    0 0 20px rgba(254, 240, 138, 1),
+                    0 0 34px rgba(250, 204, 21, 0.95);
+            }
+        }
+        .wish-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #fef08a;
+            margin-left: 2px;
+            vertical-align: -2px;
+            box-shadow: 0 0 8px #facc15;
+            animation: wishBlink 0.75s step-end infinite;
+        }
+        @keyframes wishBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        @media (max-width: 640px) {
+            #neonWishBox {
+                left: calc(62vw + 42px);
+                bottom: calc(4.5vh + 236px);
+                width: min(76vw, 440px);
+                font-size: 9.5px;
+                line-height: 1.35;
+            }
+        }
+        @media (orientation: landscape) and (max-height: 520px) {
+            #neonWishBox {
+                left: calc(56vw + 33px);
+                bottom: calc(5vh + 206px);
+                width: min(64vw, 600px);
+                max-height: none;
+                overflow: visible;
+                font-size: 9.5px;
+                line-height: 1.3;
+            }
+        }
     </style>
 </head>
 <body>
+
+    <!-- Nhạc nền tự động phát khi mở khóa (nhac.mp3) -->
+    <audio id="bgMusic" src="nhac.mp3" loop preload="auto"></audio>
+
+    <!-- Nhạc đặc biệt trong khung phát nhạc mini (nhac2.mp3) -->
+    <audio id="specialMusic" src="nhac2.mp3" preload="metadata"></audio>
+
+    <!-- Màn hình nhắc xoay ngang khi mở trên điện thoại ở chế độ dọc -->
+    <div id="rotateNotice" class="fixed inset-0 z-[100] flex-col items-center justify-center bg-slate-950/95 backdrop-blur-md text-center px-6">
+        <div class="phone-rotate-icon text-6xl mb-5">📱</div>
+        <h2 class="text-xl font-bold text-amber-300 mb-2">Vui lòng xoay ngang điện thoại</h2>
+        <p class="text-sm text-slate-300 max-w-xs leading-relaxed">
+            Xoay ngang màn hình để ngắm trọn cây thông Noel, Stickman chữ K và lời chúc đẹp nhất nhé!
+        </p>
+    </div>
+
+    <!-- Nút bật/tắt nhạc nền ở góc trên bên phải -->
+    <button id="musicBtn" aria-label="Bật hoặc tắt nhạc nền"
+        class="fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-slate-900/75 hover:bg-slate-800/90 border border-sky-300/40 backdrop-blur-md flex items-center justify-center text-xl shadow-lg transition active:scale-95 cursor-pointer">
+        🔇
+    </button>
+
+    <!-- Khung phát nhạc mini (nhac2.mp3) nằm căn chính giữa ngay phía trên đầu chú Stickman K -->
+    <div id="miniMusicPlayer" aria-label="Trình phát nhạc đặc biệt">
+        <div class="mini-cover" aria-hidden="true">
+            <img src="anh.png" alt="Ảnh bìa nhạc" onerror="this.style.display='none'; this.parentElement.textContent='🎵';">
+        </div>
+        <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <input id="specialSeek" type="range" min="0" max="100" value="0" step="0.1" class="mini-slider" aria-label="Thanh tua nhạc">
+            <div class="flex items-center justify-between text-[10px] text-white/90 font-medium leading-none">
+                <span id="specialCurrent">0:00</span>
+                <span id="specialDuration">0:00</span>
+            </div>
+            <div class="flex items-center justify-center gap-3 text-white">
+                <button id="specialBack" type="button" aria-label="Tua lùi 10 giây" class="hover:scale-110 active:scale-95 transition cursor-pointer p-0.5">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+                </button>
+                <button id="specialPlayPause" type="button" aria-label="Phát hoặc tạm dừng" class="hover:scale-110 active:scale-95 transition cursor-pointer p-0.5">
+                    <svg id="specialPlayIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="specialPauseIcon" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button id="specialForward" type="button" aria-label="Tua tới 10 giây" class="hover:scale-110 active:scale-95 transition cursor-pointer p-0.5">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+                </button>
+            </div>
+            <input id="specialVolume" type="range" min="0" max="1" value="1" step="0.05" class="mini-slider" aria-label="Âm lượng">
+        </div>
+    </div>
+
+    <!-- Lời chúc Giáng sinh màu vàng neon lấp lánh chạy từng chữ cái phía trên khung nhạc -->
+    <div id="neonWishBox" aria-live="polite"></div>
 
     <!-- Canvas tuyết rơi -->
     <canvas id="snowCanvas"></canvas>
@@ -355,7 +607,7 @@
 
     <!-- TRANG 2: Cây thông 14 tầng bằng tên với phông chữ dễ thương -->
     <div id="page2" class="page-layer page-hidden z-10 flex flex-col items-center justify-end pb-0 px-2 pointer-events-none select-none">
-        <div id="cuteTreeContainer" class="flex flex-col items-center justify-end text-center w-full h-full pt-8"></div>
+        <div id="cuteTreeContainer" class="flex flex-col items-center justify-end text-center w-full h-full pt-2"></div>
     </div>
 
     <!-- Nhân vật Stickman chữ K tròn trịa, thẳng nét -->
@@ -491,7 +743,7 @@
             const centerX = tWidth / 2;
             const topY = tHeight * 0.14;
             const treeHeight = tHeight * 0.62;
-            const maxRadius = Math.min(tWidth * 0.34, 340);
+            const maxRadius = Math.min(tWidth * 0.24, 240);
 
             for (let i = 0; i < count; i++) {
                 const progress = Math.pow(Math.random(), 0.72);
@@ -660,7 +912,7 @@
                             <polygon points="50,4 63,34 96,36 71,58 79,90 50,73 21,90 29,58 4,36 37,34"
                                 fill="#fde047" stroke="#c084fc" stroke-width="3" stroke-linejoin="round"/>
                         </svg>
-                        <span class="cute-tree-text cute-tree-peak show relative z-10 text-3xl sm:text-4xl leading-none pt-1">${row}</span>
+                        <span class="cute-tree-text cute-tree-peak show relative z-10 text-4xl sm:text-5xl leading-none pt-1">${row}</span>
                     `;
                     container.appendChild(starWrap);
                 } else {
@@ -676,8 +928,8 @@
             trunkWrap.className = 'cute-tree-trunk cute-tree-item';
             const trunkCanvas = document.createElement('canvas');
             trunkCanvas.className = 'cute-trunk-canvas';
-            trunkCanvas.width = 86;
-            trunkCanvas.height = Math.max(60, Math.floor(window.innerHeight * 0.11));
+            trunkCanvas.width = 124;
+            trunkCanvas.height = Math.max(73, Math.floor(window.innerHeight * 0.11) + 28);
             trunkWrap.appendChild(trunkCanvas);
             container.appendChild(trunkWrap);
 
@@ -704,6 +956,11 @@
                                 setTimeout(() => {
                                     stickman.classList.remove('is-running');
                                     stickman.classList.add('is-waving');
+                                    // Hiện khung phát nhạc nhac2.mp3 khi stickman vẫy tay chào
+                                    const miniPlayer = document.getElementById('miniMusicPlayer');
+                                    if (miniPlayer) miniPlayer.classList.add('show');
+                                    // Bắt đầu hiện từng chữ cái lời chúc vàng neon lấp lánh
+                                    startNeonWishTyping();
                                 }, 2800);
                             }, 600);
                         }
@@ -714,9 +971,9 @@
             // Vẽ và tạo hiệu ứng lấp lánh cho gốc cây hạt tuyết nâu
             const cCtx = trunkCanvas.getContext('2d');
             const cuteTrunkDots = [];
-            for (let i = 0; i < 180; i++) {
+            for (let i = 0; i < 280; i++) {
                 cuteTrunkDots.push({
-                    x: 8 + Math.random() * 70,
+                    x: 8 + Math.random() * (trunkCanvas.width - 16),
                     y: Math.random() * trunkCanvas.height,
                     size: Math.random() * 2.5 + 1.4,
                     color: trunkPalette[Math.floor(Math.random() * trunkPalette.length)],
@@ -754,7 +1011,148 @@
         }
 
         /* =========================================================
-           3. KIỂM TRA MẬT KHẨU "Phùng Thị Hải Yến"
+           2.5. HIỆU ỨNG GÕ TỪNG CHỮ CÁI LỜI CHÚC VÀNG NEON LẤP LÁNH
+           ========================================================= */
+        const neonWishMessage = "Giáng sinh vui vẻ nha bbi 🎄❤️ Chúc mi có một mùa Noel thật ấm áp, luôn vui vẻ và gặp thật nhiều điều tốt đẹp. Mong rằng mọi muộn phiền, mệt mỏi của năm cũ sẽ được gác lại phía sau, để mi có thể đón một năm mới thật nhiều niềm vui, may mắn và hạnh phúc. Cảm ơn bbi vì đã xuất hiện và trở thành một điều đặc biệt trong những ngày vừa qua. Mong rằng năm mới sẽ dịu dàng với mi hơn, mọi điều mi mong muốn đều sẽ dần trở thành hiện thực. Chúc bbi luôn bình an, mạnh khỏe và lúc nào cũng giữ được nụ cười trên môi. Hy vọng trong năm tới, chúng ta vẫn sẽ luôn ở bên, đồng hành cùng nhau qua thật nhiều niềm vui và cả những khó khăn nhé. Merry Christmas! ❤️";
+        let wishTypingTimer = null;
+
+        function startNeonWishTyping() {
+            const box = document.getElementById('neonWishBox');
+            if (!box) return;
+            if (wishTypingTimer) clearInterval(wishTypingTimer);
+
+            box.classList.add('show');
+            const chars = Array.from(neonWishMessage);
+            let i = 0;
+
+            box.innerHTML = '<span id="neonWishText"></span><span class="wish-cursor" id="wishCursor"></span>';
+            const textEl = document.getElementById('neonWishText');
+            const cursorEl = document.getElementById('wishCursor');
+
+            wishTypingTimer = setInterval(() => {
+                if (i < chars.length) {
+                    textEl.textContent += chars[i];
+                    box.scrollTop = box.scrollHeight;
+                    i++;
+                } else {
+                    clearInterval(wishTypingTimer);
+                    if (cursorEl) cursorEl.style.display = 'none';
+                }
+            }, 42);
+        }
+
+        /* =========================================================
+           3. ĐIỀU KHIỂN NHẠC NỀN (nhac.mp3) & KHUNG PHÁT NHẠC (nhac2.mp3)
+           ========================================================= */
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+
+        function toggleMusic() {
+            if (!bgMusic) return;
+            if (bgMusic.paused) {
+                bgMusic.play().then(() => {
+                    if (musicBtn) musicBtn.textContent = '🎵';
+                }).catch(() => {});
+            } else {
+                bgMusic.pause();
+                if (musicBtn) musicBtn.textContent = '🔇';
+            }
+        }
+
+        if (musicBtn) {
+            musicBtn.addEventListener('click', toggleMusic);
+        }
+
+        const specialMusic = document.getElementById('specialMusic');
+        const specialPlayPause = document.getElementById('specialPlayPause');
+        const specialPlayIcon = document.getElementById('specialPlayIcon');
+        const specialPauseIcon = document.getElementById('specialPauseIcon');
+        const specialSeek = document.getElementById('specialSeek');
+        const specialCurrent = document.getElementById('specialCurrent');
+        const specialDuration = document.getElementById('specialDuration');
+        const specialBack = document.getElementById('specialBack');
+        const specialForward = document.getElementById('specialForward');
+        const specialVolume = document.getElementById('specialVolume');
+        let wasBgPlayingBeforeSpecial = false;
+
+        function formatTime(sec) {
+            if (!isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function setSpecialPlayingUI(playing) {
+            if (!specialPlayIcon || !specialPauseIcon) return;
+            specialPlayIcon.classList.toggle('hidden', playing);
+            specialPauseIcon.classList.toggle('hidden', !playing);
+        }
+
+        if (specialMusic && specialPlayPause) {
+            specialMusic.addEventListener('loadedmetadata', () => {
+                if (specialDuration) specialDuration.textContent = formatTime(specialMusic.duration);
+            });
+            specialMusic.addEventListener('timeupdate', () => {
+                if (specialCurrent) specialCurrent.textContent = formatTime(specialMusic.currentTime);
+                if (specialSeek && specialMusic.duration) {
+                    specialSeek.value = (specialMusic.currentTime / specialMusic.duration) * 100;
+                }
+            });
+            specialMusic.addEventListener('ended', () => {
+                setSpecialPlayingUI(false);
+                if (specialSeek) specialSeek.value = 0;
+                if (wasBgPlayingBeforeSpecial && bgMusic) {
+                    bgMusic.play().then(() => {
+                        if (musicBtn) musicBtn.textContent = '🎵';
+                    }).catch(() => {});
+                }
+            });
+            specialPlayPause.addEventListener('click', () => {
+                if (specialMusic.paused) {
+                    wasBgPlayingBeforeSpecial = bgMusic ? !bgMusic.paused : false;
+                    if (bgMusic && !bgMusic.paused) {
+                        bgMusic.pause();
+                        if (musicBtn) musicBtn.textContent = '🔇';
+                    }
+                    specialMusic.play().then(() => setSpecialPlayingUI(true)).catch(() => {});
+                } else {
+                    specialMusic.pause();
+                    setSpecialPlayingUI(false);
+                    if (wasBgPlayingBeforeSpecial && bgMusic) {
+                        bgMusic.play().then(() => {
+                            if (musicBtn) musicBtn.textContent = '🎵';
+                        }).catch(() => {});
+                    }
+                }
+            });
+            if (specialSeek) {
+                specialSeek.addEventListener('input', () => {
+                    if (specialMusic.duration) {
+                        specialMusic.currentTime = (specialSeek.value / 100) * specialMusic.duration;
+                    }
+                });
+            }
+            if (specialBack) {
+                specialBack.addEventListener('click', () => {
+                    specialMusic.currentTime = Math.max(0, specialMusic.currentTime - 10);
+                });
+            }
+            if (specialForward) {
+                specialForward.addEventListener('click', () => {
+                    if (specialMusic.duration) {
+                        specialMusic.currentTime = Math.min(specialMusic.duration, specialMusic.currentTime + 10);
+                    }
+                });
+            }
+            if (specialVolume) {
+                specialVolume.addEventListener('input', () => {
+                    specialMusic.volume = Number(specialVolume.value);
+                });
+            }
+        }
+
+        /* =========================================================
+           4. KIỂM TRA MẬT KHẨU "Phùng Thị Hải Yến"
            ========================================================= */
         const passForm = document.getElementById('passForm');
         const nameInput = document.getElementById('nameInput');
@@ -769,6 +1167,13 @@
             if (val === 'Phùng Thị Hải Yến' || val === 'phùng thị hải yến') {
                 messageText.textContent = 'Giỏi lắm';
                 messageText.className = 'mt-3 min-h-[22px] text-sm font-bold text-emerald-300 drop-shadow';
+
+                // Tự động bật nhạc nền nhac.mp3 khi mở khóa thành công
+                if (bgMusic && bgMusic.paused) {
+                    bgMusic.play().then(() => {
+                        if (musicBtn) musicBtn.textContent = '🎵';
+                    }).catch(() => {});
+                }
 
                 setTimeout(() => {
                     isDissolving = true;
