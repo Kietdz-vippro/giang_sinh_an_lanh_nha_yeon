@@ -102,11 +102,7 @@
             paint-order: stroke fill;
             text-shadow:
                 0 0 8px rgba(74, 222, 128, 0.95),
-                0 0 18px rgba(34, 197, 94, 0.9),
-                0 0 32px rgba(22, 163, 74, 0.75);
-            filter:
-                drop-shadow(0 0 6px rgba(74, 222, 128, 0.95))
-                drop-shadow(0 0 16px rgba(34, 197, 94, 0.85));
+                0 0 18px rgba(34, 197, 94, 0.85);
             opacity: 0;
             transform: translateY(10px) scale(0.92);
             transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -122,13 +118,8 @@
             -webkit-text-stroke: 6px #9333ea;
             paint-order: stroke fill;
             text-shadow:
-                0 0 14px rgba(255, 255, 255, 1),
-                0 0 28px rgba(216, 180, 254, 1),
-                0 0 48px rgba(192, 132, 252, 0.95),
-                0 0 70px rgba(168, 85, 247, 0.9);
-            filter:
-                drop-shadow(0 0 10px rgba(216, 180, 254, 1))
-                drop-shadow(0 0 24px rgba(192, 132, 252, 0.95));
+                0 0 12px rgba(255, 255, 255, 1),
+                0 0 26px rgba(192, 132, 252, 0.95);
             letter-spacing: 0;
             margin-bottom: 0;
         }
@@ -168,7 +159,7 @@
         /* Gốc cây bằng hạt tuyết màu nâu cho cây thông chữ ở Trang 2 */
         .cute-tree-trunk {
             position: relative;
-            width: 124px;
+            width: 78px;
             height: calc(11vh + 28px);
             min-height: 73px;
             margin-top: 2px;
@@ -185,6 +176,19 @@
             width: 100%;
             height: 100%;
             display: block;
+        }
+        /* Dây ruy băng đèn nháy xoắn ốc quấn quanh thân cây thông số 2 */
+        .cute-ribbon-canvas {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        .cute-ribbon-canvas.show {
+            opacity: 1;
         }
         /* Trạng thái thu nhỏ và di chuyển sang góc trái, gốc chạm nền tuyết */
         #cuteTreeContainer {
@@ -757,7 +761,7 @@
     <!-- Khung phát nhạc mini (nhac2.mp3) nằm căn chính giữa ngay phía trên đầu chú Stickman K -->
     <div id="miniMusicPlayer" aria-label="Trình phát nhạc đặc biệt">
         <div class="mini-cover" aria-hidden="true">
-            <img src="anh.png" alt="Ảnh bìa nhạc" onerror="this.style.display='none'; this.parentElement.textContent='🎵';">
+            <img src="anh.jpg" alt="Ảnh bìa nhạc" onerror="this.style.display='none'; this.parentElement.textContent='🎵';">
         </div>
         <div class="flex-1 min-w-0 flex flex-col gap-1.5">
             <input id="specialSeek" type="range" min="0" max="100" value="0" step="0.1" class="mini-slider" aria-label="Thanh tua nhạc">
@@ -1005,7 +1009,7 @@
         ];
 
         const neonPalette = ['#38bdf8', '#22d3ee', '#34d399', '#a5f3fc', '#f8fafc', '#fde047'];
-        const trunkPalette = ['#78350f', '#92400e', '#b45309', '#5c2d16', '#a16207'];
+        const trunkPalette = ['#451a03', '#5c240a', '#712e0c', '#3b1506', '#6b2c0c'];
 
         function resizeTree() {
             tWidth = treeCanvas.width = window.innerWidth;
@@ -1014,7 +1018,7 @@
         }
 
         function initTreeParticles() {
-            const count = 1600;
+            const count = 750;
             treeParticles = [];
             trunkParticles = [];
             const centerX = tWidth / 2;
@@ -1045,11 +1049,11 @@
                 });
             }
             // Tạo gốc cây bằng các hạt tuyết màu nâu kéo dài chạm tới đồi tuyết phía dưới
-            const trunkCount = 460;
+            const trunkCount = 720;
             const trunkTopY = topY + treeHeight - 6;
             const trunkBottomY = tHeight * 0.95; // Chạm sát mặt đồi tuyết
             const trunkHeight = Math.max(80, trunkBottomY - trunkTopY);
-            const trunkWidth = Math.max(52, maxRadius * 0.25);
+            const trunkWidth = Math.max(36, maxRadius * 0.16);
 
             for (let i = 0; i < trunkCount; i++) {
                 const x = centerX + (Math.random() - 0.5) * trunkWidth;
@@ -1060,7 +1064,7 @@
                     curY: y,
                     vx: (Math.random() - 0.5) * 1.1,
                     vy: Math.random() * 1.1 + 0.3,
-                    size: Math.random() * 2.5 + 1.5,
+                    size: Math.random() * 3.0 + 1.8,
                     color: trunkPalette[Math.floor(Math.random() * trunkPalette.length)],
                     twinklePhase: Math.random() * Math.PI * 2,
                     twinkleSpeed: Math.random() * 0.04 + 0.02
@@ -1116,29 +1120,21 @@
                     const twinkle = 0.55 + 0.45 * Math.sin(pt.twinklePhase + frameCount * pt.twinkleSpeed);
                     const scale = 0.75 + (depth + 1) * 0.25;
 
-                    tCtx.save();
                     tCtx.beginPath();
                     tCtx.arc(pt.curX, pt.curY, pt.size * scale, 0, Math.PI * 2);
                     tCtx.fillStyle = pt.color;
-                    tCtx.globalAlpha = twinkle * (0.45 + (depth + 1) * 0.27);
-                    tCtx.shadowColor = pt.color;
-                    tCtx.shadowBlur = 10;
+                    tCtx.globalAlpha = twinkle * (0.5 + (depth + 1) * 0.25);
                     tCtx.fill();
-                    tCtx.restore();
                 } else {
                     // Hòa tan nhẹ nhàng vào tuyết rơi
                     pt.curX += pt.vx;
                     pt.curY += pt.vy;
 
-                    tCtx.save();
                     tCtx.beginPath();
                     tCtx.arc(pt.curX, pt.curY, pt.size * 0.9, 0, Math.PI * 2);
                     tCtx.fillStyle = '#e0f2fe';
                     tCtx.globalAlpha = treeOpacity * 0.85;
-                    tCtx.shadowColor = '#bae6fd';
-                    tCtx.shadowBlur = 6;
                     tCtx.fill();
-                    tCtx.restore();
                 }
             }
 
@@ -1147,30 +1143,23 @@
                 const pt = trunkParticles[i];
                 if (!isDissolving) {
                     const twinkle = 0.72 + 0.28 * Math.sin(pt.twinklePhase + frameCount * pt.twinkleSpeed);
-                    tCtx.save();
                     tCtx.beginPath();
                     tCtx.arc(pt.curX, pt.curY, pt.size, 0, Math.PI * 2);
                     tCtx.fillStyle = pt.color;
                     tCtx.globalAlpha = twinkle * 0.95;
-                    tCtx.shadowColor = '#78350f';
-                    tCtx.shadowBlur = 6;
                     tCtx.fill();
-                    tCtx.restore();
                 } else {
                     pt.curX += pt.vx;
                     pt.curY += pt.vy;
 
-                    tCtx.save();
                     tCtx.beginPath();
                     tCtx.arc(pt.curX, pt.curY, pt.size * 0.9, 0, Math.PI * 2);
                     tCtx.fillStyle = pt.color;
                     tCtx.globalAlpha = treeOpacity * 0.85;
-                    tCtx.shadowColor = '#92400e';
-                    tCtx.shadowBlur = 4;
                     tCtx.fill();
-                    tCtx.restore();
                 }
             }
+            tCtx.globalAlpha = 1;
 
             drawGlowingStar(centerX, topY - 12, 5, 22, 10, starAlpha);
         }
@@ -1205,10 +1194,15 @@
             trunkWrap.className = 'cute-tree-trunk cute-tree-item';
             const trunkCanvas = document.createElement('canvas');
             trunkCanvas.className = 'cute-trunk-canvas';
-            trunkCanvas.width = 124;
+            trunkCanvas.width = 78;
             trunkCanvas.height = Math.max(73, Math.floor(window.innerHeight * 0.11) + 28);
             trunkWrap.appendChild(trunkCanvas);
             container.appendChild(trunkWrap);
+
+            // Tạo canvas dây ruy băng xoắn ốc + đèn li ti nhiều màu quấn quanh phần tán cây (không chạm gốc)
+            const ribbonCanvas = document.createElement('canvas');
+            ribbonCanvas.className = 'cute-ribbon-canvas';
+            container.appendChild(ribbonCanvas);
 
             // Lấy danh sách sau khi đã thêm cả gốc cây để setInterval hiện lần lượt cả gốc cây
             const lines = container.querySelectorAll('.cute-tree-item');
@@ -1221,6 +1215,124 @@
                     idx++;
                 } else {
                     clearInterval(revealTimer);
+                    // Tính kích thước thật của phần tán cây để quấn ruy băng chuẩn xác từ dưới lên (chừa gốc cây)
+                    const textLines = container.querySelectorAll('.cute-tree-text');
+                    const firstLine = textLines[1] || textLines[0];
+                    const lastLine = textLines[textLines.length - 1];
+                    const trunkHeight = trunkWrap.offsetHeight || 100;
+                    const canopyTop = firstLine ? firstLine.offsetTop : 110;
+                    const canopyBottom = lastLine ? (lastLine.offsetTop + lastLine.offsetHeight) : (container.offsetHeight - trunkHeight);
+                    const canopyHeight = Math.max(120, canopyBottom - canopyTop);
+                    const canopyMaxW = lastLine ? Math.max(lastLine.offsetWidth * 1.28, 220) : 340;
+
+                    ribbonCanvas.width = Math.ceil(canopyMaxW + 60);
+                    ribbonCanvas.height = Math.ceil(canopyHeight + 24);
+                    ribbonCanvas.style.top = `${canopyTop - 10}px`;
+                    ribbonCanvas.style.width = `${ribbonCanvas.width}px`;
+                    ribbonCanvas.style.height = `${ribbonCanvas.height}px`;
+                    ribbonCanvas.classList.add('show');
+
+                    // Vẽ và tạo hiệu ứng chạy ánh sáng + đèn li ti nhiều màu trên dây ruy băng xoắn ốc
+                    const rCtx = ribbonCanvas.getContext('2d');
+                    const lightColors = ['#fef08a', '#f87171', '#60a5fa', '#4ade80', '#f472b6', '#38bdf8', '#fb923c', '#c084fc'];
+                    const turns = 3.5; // Số vòng xoắn từ dưới lên
+                    const bulbCount = 68;
+                    const bulbs = [];
+                    for (let b = 0; b < bulbCount; b++) {
+                        bulbs.push({
+                            t: b / (bulbCount - 1),
+                            color: lightColors[b % lightColors.length],
+                            phase: Math.random() * Math.PI * 2,
+                            speed: 0.06 + Math.random() * 0.06,
+                            size: 3.1 + Math.random() * 1.5
+                        });
+                    }
+                    let ribbonFrame = 0;
+                    function animateRibbon() {
+                        if (!document.body.contains(ribbonCanvas)) return;
+                        ribbonFrame++;
+                        rCtx.clearRect(0, 0, ribbonCanvas.width, ribbonCanvas.height);
+
+                        const cx = ribbonCanvas.width / 2;
+                        const padTop = 10;
+                        const usableH = ribbonCanvas.height - 24;
+                        const maxHalfW = (canopyMaxW / 2) * 0.96;
+                        const minHalfW = maxHalfW * 0.14;
+
+                        // Helper tính tọa độ xoắn ốc tại tiến độ t (0 = dưới đáy tán cây, 1 = gần đỉnh cây)
+                        const getSpiralPoint = (t) => {
+                            const y = padTop + usableH * (1 - t);
+                            const halfW = maxHalfW * (1 - t) + minHalfW * t;
+                            const angle = t * turns * Math.PI * 2;
+                            return {
+                                x: cx + Math.sin(angle) * halfW,
+                                y: y + Math.cos(angle) * 6.5,
+                                front: Math.cos(angle) >= 0 // Phần mặt trước cây sáng rõ hơn
+                            };
+                        };
+
+                        // Vẽ dải ruy băng màu vàng phát sáng dịu lượn xoắn ốc từ dưới lên
+                        rCtx.save();
+                        rCtx.lineCap = 'round';
+                        rCtx.lineJoin = 'round';
+                        for (let s = 0; s < 140; s++) {
+                            const t0 = s / 140;
+                            const t1 = (s + 1) / 140;
+                            const p0 = getSpiralPoint(t0);
+                            const p1 = getSpiralPoint(t1);
+
+                            // Quầng phát sáng vàng nhẹ bao quanh dây ruy băng
+                            if (p0.front) {
+                                rCtx.beginPath();
+                                rCtx.moveTo(p0.x, p0.y);
+                                rCtx.lineTo(p1.x, p1.y);
+                                rCtx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+                                rCtx.lineWidth = 10;
+                                rCtx.stroke();
+                            }
+
+                            rCtx.beginPath();
+                            rCtx.moveTo(p0.x, p0.y);
+                            rCtx.lineTo(p1.x, p1.y);
+                            rCtx.strokeStyle = p0.front ? 'rgba(253, 224, 71, 0.72)' : 'rgba(202, 138, 4, 0.26)';
+                            rCtx.lineWidth = p0.front ? 5.2 : 3.6;
+                            rCtx.stroke();
+                        }
+                        rCtx.restore();
+
+                        // Vẽ các bóng đèn li ti nhiều màu sáng rực hơn hẳn dây ruy băng
+                        for (const bulb of bulbs) {
+                            const p = getSpiralPoint(bulb.t);
+                            const twinkle = 0.55 + 0.45 * Math.sin(bulb.phase + ribbonFrame * bulb.speed);
+                            const alpha = p.front ? (0.85 + 0.15 * twinkle) : (0.28 + 0.25 * twinkle);
+                            const r = bulb.size * (0.9 + 0.35 * twinkle);
+
+                            // Quầng sáng lớn rực rỡ xung quanh bóng đèn
+                            rCtx.beginPath();
+                            rCtx.arc(p.x, p.y, r * 3.1, 0, Math.PI * 2);
+                            rCtx.fillStyle = bulb.color;
+                            rCtx.globalAlpha = alpha * 0.42;
+                            rCtx.fill();
+
+                            // Viền màu bóng đèn đậm rõ
+                            rCtx.beginPath();
+                            rCtx.arc(p.x, p.y, r * 1.15, 0, Math.PI * 2);
+                            rCtx.fillStyle = bulb.color;
+                            rCtx.globalAlpha = alpha;
+                            rCtx.fill();
+
+                            // Nhân trắng sáng chói bên trong bóng đèn
+                            rCtx.beginPath();
+                            rCtx.arc(p.x, p.y, r * 0.62, 0, Math.PI * 2);
+                            rCtx.fillStyle = '#ffffff';
+                            rCtx.globalAlpha = alpha;
+                            rCtx.fill();
+                        }
+                        rCtx.globalAlpha = 1;
+                        requestAnimationFrame(animateRibbon);
+                    }
+                    animateRibbon();
+
                     // Khi hiện xong toàn bộ cây và gốc cây, đợi 0.9s rồi thu nhỏ và trượt sang góc trái
                     setTimeout(() => {
                         container.classList.add('move-left');
@@ -1257,14 +1369,14 @@
                 }
             }, 240);
 
-            // Vẽ và tạo hiệu ứng lấp lánh cho gốc cây hạt tuyết nâu
+            // Vẽ và tạo hiệu ứng lấp lánh cho gốc cây hạt tuyết nâu (giống gốc cây số 1)
             const cCtx = trunkCanvas.getContext('2d');
             const cuteTrunkDots = [];
-            for (let i = 0; i < 280; i++) {
+            for (let i = 0; i < 650; i++) {
                 cuteTrunkDots.push({
-                    x: 8 + Math.random() * (trunkCanvas.width - 16),
+                    x: 4 + Math.random() * (trunkCanvas.width - 8),
                     y: Math.random() * trunkCanvas.height,
-                    size: Math.random() * 2.5 + 1.4,
+                    size: Math.random() * 3.0 + 1.8,
                     color: trunkPalette[Math.floor(Math.random() * trunkPalette.length)],
                     phase: Math.random() * Math.PI * 2,
                     speed: Math.random() * 0.04 + 0.02
@@ -1277,16 +1389,13 @@
                 cCtx.clearRect(0, 0, trunkCanvas.width, trunkCanvas.height);
                 for (const dot of cuteTrunkDots) {
                     const twinkle = 0.72 + 0.28 * Math.sin(dot.phase + trunkFrame * dot.speed);
-                    cCtx.save();
                     cCtx.beginPath();
                     cCtx.arc(dot.x, dot.y, dot.size, 0, Math.PI * 2);
                     cCtx.fillStyle = dot.color;
                     cCtx.globalAlpha = twinkle * 0.95;
-                    cCtx.shadowColor = '#78350f';
-                    cCtx.shadowBlur = 5;
                     cCtx.fill();
-                    cCtx.restore();
                 }
+                cCtx.globalAlpha = 1;
                 requestAnimationFrame(animateCuteTrunk);
             }
             animateCuteTrunk();
@@ -1375,12 +1484,12 @@
             layer.classList.add('show');
 
             const configs = [
-                { type: 'gift', giftColor: '#ef4444', ribbonColor: '#facc15', x: 0.10, dir: 1,  speed: 1.55, bottom: 3.0 },
-                { type: 'gift', giftColor: '#22c55e', ribbonColor: '#ef4444', x: 0.78, dir: -1, speed: 1.40, bottom: 3.8 },
-                { type: 'santa', x: 0.42, dir: 1,  speed: 1.25, bottom: 2.6 },
-                { type: 'cheer', x: 0.24, dir: -1, speed: 1.85, bottom: 3.5 },
-                { type: 'cheer', x: 0.62, dir: 1,  speed: 2.05, bottom: 2.8 },
-                { type: 'cheer', x: 0.88, dir: -1, speed: 1.70, bottom: 4.1 }
+                { type: 'gift', giftColor: '#ef4444', ribbonColor: '#facc15', x: 0.10, dir: 1,  speed: 2.85, bottom: 3.0, jumpPhase: 0.0, jumpSpeed: 0.09, jumpHeight: 28 },
+                { type: 'gift', giftColor: '#22c55e', ribbonColor: '#ef4444', x: 0.78, dir: -1, speed: 2.65, bottom: 3.8, jumpPhase: 1.4, jumpSpeed: 0.08, jumpHeight: 24 },
+                { type: 'santa', x: 0.42, dir: 1,  speed: 2.35, bottom: 2.6, jumpPhase: 2.6, jumpSpeed: 0.075, jumpHeight: 22 },
+                { type: 'cheer', x: 0.24, dir: -1, speed: 3.35, bottom: 3.5, jumpPhase: 0.8, jumpSpeed: 0.11, jumpHeight: 34 },
+                { type: 'cheer', x: 0.62, dir: 1,  speed: 3.65, bottom: 2.8, jumpPhase: 3.5, jumpSpeed: 0.12, jumpHeight: 38 },
+                { type: 'cheer', x: 0.88, dir: -1, speed: 3.10, bottom: 4.1, jumpPhase: 2.1, jumpSpeed: 0.10, jumpHeight: 32 }
             ];
 
             miniKAgents = configs.map(cfg => {
@@ -1393,7 +1502,10 @@
                     el,
                     x: cfg.x * window.innerWidth,
                     dir: cfg.dir,
-                    speed: cfg.speed
+                    speed: cfg.speed,
+                    jumpPhase: cfg.jumpPhase,
+                    jumpSpeed: cfg.jumpSpeed,
+                    jumpHeight: cfg.jumpHeight
                 };
             });
 
@@ -1408,7 +1520,10 @@
                         agent.x = maxX;
                         agent.dir = -1;
                     }
-                    agent.el.style.transform = `translateX(${agent.x}px) scaleX(${agent.dir})`;
+                    // Hiệu ứng nhảy lên xuống nhịp nhàng theo hàm |sin|
+                    agent.jumpPhase += agent.jumpSpeed;
+                    const jumpY = -Math.abs(Math.sin(agent.jumpPhase)) * agent.jumpHeight;
+                    agent.el.style.transform = `translate(${agent.x}px, ${jumpY}px) scaleX(${agent.dir})`;
                 }
                 requestAnimationFrame(updateMiniKs);
             }
@@ -1692,13 +1807,15 @@
                         stickman.classList.remove('is-sitting');
                         stickman.classList.add('is-dropped');
 
-                        // Bước 2: Chờ chú K chạm đất rồi sợi tơ mới bắn ra dính đúng vào người rồi kéo vô
+                        // Bước 2: Chờ chú K chạm hẳn xuống đất rồi sợi tơ mới bắn ra dính đúng vào giữa thân người rồi kéo vô
                         setTimeout(() => {
                             const rect = stickman.getBoundingClientRect();
-                            const targetY = rect.top + rect.height * 0.56;
-                            const targetW = Math.max(80, rect.left + rect.width * 0.52);
+                            // Dùng bottom để bám chuẩn theo vị trí thấp dưới đất của chú K
+                            const targetBottom = parseFloat(getComputedStyle(stickman).bottom) || (window.innerHeight * 0.045);
+                            const bodyMidY = window.innerHeight - targetBottom - rect.height * 0.42;
+                            const targetW = Math.max(80, rect.left + rect.width * 0.56);
 
-                            webLine.style.top = `${targetY}px`;
+                            webLine.style.top = `${bodyMidY}px`;
                             webLine.classList.remove('pull-back');
                             webLine.classList.add('show');
                             void webLine.offsetWidth;
@@ -1712,7 +1829,7 @@
                                     webLine.classList.remove('show', 'pull-back');
                                 }, 720);
                             }, 300);
-                        }, 360);
+                        }, 420);
                     } else if (stickman) {
                         stickman.classList.remove('is-sitting');
                     }
