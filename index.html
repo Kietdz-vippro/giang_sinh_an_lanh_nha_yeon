@@ -4,492 +4,202 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giáng Sinh Neon</title>
-    <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Phông chữ tiếng Việt sắc nét & phông chữ tròn phồng dễ thương -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
         html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
             font-family: 'Be Vietnam Pro', sans-serif;
             background: radial-gradient(circle at 50% 25%, #0f1d38 0%, #060d1f 55%, #020617 100%);
             color: #f8fafc;
         }
 
-        /* Canvas tuyết rơi và Canvas cây thông neon */
-        canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
+        canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
         #snowCanvas { z-index: 2; }
         #treeCanvas { z-index: 3; }
 
-        /* Dãy đồi tuyết trắng phía dưới */
         .snow-hills {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 13vh;
-            z-index: 4;
-            pointer-events: none;
-            overflow: hidden;
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 13vh;
+            z-index: 4; pointer-events: none; overflow: hidden;
         }
-        .snow-hills svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
+        .snow-hills svg { width: 100%; height: 100%; display: block; }
 
-        /* Hiệu ứng chuyển trang mượt */
-        .page-layer {
-            position: fixed;
-            inset: 0;
-            transition: opacity 0.6s ease, transform 0.6s ease;
-        }
-        .page-visible {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-        }
-        .page-hidden {
-            opacity: 0;
-            transform: scale(0.96);
-            pointer-events: none;
-        }
+        .page-layer { position: fixed; inset: 0; transition: opacity 0.6s ease, transform 0.6s ease; }
+        .page-visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+        .page-hidden { opacity: 0; transform: scale(0.96); pointer-events: none; }
 
-        /* Hiệu ứng kính mờ cho hộp nhập họ tên */
         .glass-box {
             background: rgba(6, 13, 31, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(56, 189, 248, 0.35);
             box-shadow: 0 0 30px rgba(56, 189, 248, 0.18), 0 18px 40px rgba(0, 0, 0, 0.55);
         }
 
-        /* Rung nhẹ khi nhập sai */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-8px); }
             40%, 80% { transform: translateX(8px); }
         }
-        .shake {
-            animation: shake 0.45s ease;
-        }
+        .shake { animation: shake 0.45s ease; }
 
-        /* Cây thông 14 tầng kiểu chữ bo tròn mập mạp, hỗ trợ dấu tiếng Việt đẹp */
+        /* Cây thông 14 tầng bằng chữ */
         .cute-tree-text {
-            font-family: 'Baloo 2', sans-serif;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            line-height: 0.96;
-            white-space: nowrap;
-            color: #ffffff;
-            -webkit-text-stroke: 5px #16a34a;
-            paint-order: stroke fill;
-            text-shadow:
-                0 0 8px rgba(74, 222, 128, 0.95),
-                0 0 18px rgba(34, 197, 94, 0.85);
-            opacity: 0;
-            transform: translateY(10px) scale(0.92);
+            font-family: 'Baloo 2', sans-serif; font-weight: 800;
+            letter-spacing: 0.16em; line-height: 0.96; white-space: nowrap;
+            color: #fff; -webkit-text-stroke: 5px #16a34a; paint-order: stroke fill;
+            text-shadow: 0 0 8px rgba(74, 222, 128, 0.95), 0 0 18px rgba(34, 197, 94, 0.85);
+            opacity: 0; transform: translateY(10px) scale(0.92);
             transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
             padding: 0 10px;
         }
-        .cute-tree-text.show {
-            opacity: 1;
-            transform: translateY(0) scaleX(1.28) scaleY(1);
-        }
-        /* Đỉnh cây chữ Y ruột trắng + viền tím neon đậm dày, phát sáng mạnh */
+        .cute-tree-text.show { opacity: 1; transform: translateY(0) scaleX(1.28) scaleY(1); }
         .cute-tree-peak {
-            color: #ffffff;
-            -webkit-text-stroke: 6px #9333ea;
-            paint-order: stroke fill;
-            text-shadow:
-                0 0 12px rgba(255, 255, 255, 1),
-                0 0 26px rgba(192, 132, 252, 0.95);
-            letter-spacing: 0;
-            margin-bottom: 0;
+            color: #fff; -webkit-text-stroke: 6px #9333ea; paint-order: stroke fill;
+            text-shadow: 0 0 12px #fff, 0 0 26px rgba(192, 132, 252, 0.95);
+            letter-spacing: 0; margin-bottom: 0;
         }
-        .cute-tree-peak.show {
-            transform: translateY(0) scale(1);
-        }
-        /* Ngôi sao to và phát sáng mạnh bao quanh chữ Y ở đỉnh cây */
+        .cute-tree-peak.show { transform: translateY(0) scale(1); }
+
         .star-peak-wrapper {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 112px;
-            height: 112px;
-            margin-bottom: -4px;
-            opacity: 0;
-            transform: scale(0.6) rotate(-12deg);
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            width: 112px; height: 112px; margin-bottom: -4px; opacity: 0;
+            transform: scale(0.6) rotate(-12deg); flex-shrink: 0;
             transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-            flex-shrink: 0;
         }
-        .star-peak-wrapper.show {
-            opacity: 1;
-            transform: scale(1) rotate(0deg);
-        }
+        .star-peak-wrapper.show { opacity: 1; transform: scale(1) rotate(0deg); }
         .star-peak-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 18px rgba(250, 204, 21, 1)) drop-shadow(0 0 36px rgba(192, 132, 252, 0.95));
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            filter: drop-shadow(0 0 18px #facc15) drop-shadow(0 0 36px rgba(192, 132, 252, 0.95));
             animation: starPulse 2.4s ease-in-out infinite;
         }
-        @keyframes starPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.07); }
-        }
-        /* Gốc cây bằng hạt tuyết màu nâu cho cây thông chữ ở Trang 2 */
+        @keyframes starPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
         .cute-tree-trunk {
-            position: relative;
-            width: 78px;
-            height: calc(11vh + 28px);
-            min-height: 73px;
-            margin-top: 2px;
-            opacity: 0;
-            transform: translateY(10px) scale(0.95);
+            position: relative; width: 78px; height: calc(11vh + 28px); min-height: 73px;
+            margin-top: 2px; opacity: 0; transform: translateY(10px) scale(0.95); flex-shrink: 0;
             transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-            flex-shrink: 0;
         }
-        .cute-tree-trunk.show {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-        .cute-trunk-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-        /* Dây ruy băng đèn nháy xoắn ốc quấn quanh thân cây thông số 2 */
+        .cute-tree-trunk.show { opacity: 1; transform: translateY(0) scale(1); }
+        .cute-trunk-canvas { width: 100%; height: 100%; display: block; }
+
         .cute-ribbon-canvas {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            pointer-events: none;
-            z-index: 5;
-            opacity: 0;
-            transition: opacity 0.8s ease;
+            position: absolute; left: 50%; transform: translateX(-50%);
+            pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.8s ease;
         }
-        .cute-ribbon-canvas.show {
-            opacity: 1;
-        }
-        /* Trạng thái thu nhỏ và di chuyển sang góc trái, gốc chạm nền tuyết */
+        .cute-ribbon-canvas.show { opacity: 1; }
+
         #cuteTreeContainer {
-            transform-origin: bottom center;
+            transform-origin: bottom center; position: relative;
             transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-            position: relative;
         }
-        #cuteTreeContainer.move-left {
-            transform: translateX(-28vw) scale(0.78);
-            transform-origin: bottom center;
-        }
-        @media (max-width: 640px) {
-            #cuteTreeContainer.move-left {
-                transform: translateX(-18vw) scale(0.68);
-            }
-        }
-        @media (orientation: landscape) and (max-height: 520px) {
-            #cuteTreeContainer.move-left {
-                transform: translateX(-28vw) scale(0.85);
-            }
-        }
-        /* Tư thế ngồi vắt vẻo đung đưa chân trên bảng Nhập Họ và Tên ở Trang 1 */
-        #stickmanK.is-sitting {
-            left: calc(50% + 120px);
-            bottom: calc(96px + 112px);
-            z-index: 25;
-            transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @media (max-width: 640px) {
-            #stickmanK.is-sitting {
-                left: calc(50% + 86px);
-                bottom: calc(80px + 112px);
-            }
-        }
-        /* Giữ nguyên vị trí ngang khi rơi thẳng xuống đất để đầu sợi tơ dính chuẩn vào người */
-        #stickmanK.is-dropped {
-            left: calc(50% + 120px);
-            bottom: 4.5vh;
-            z-index: 25;
-            transition: bottom 0.34s cubic-bezier(0.55, 0.06, 0.68, 0.19);
-        }
-        @media (max-width: 640px) {
-            #stickmanK.is-dropped {
-                left: calc(50% + 86px);
-                bottom: 4.5vh;
-            }
-        }
-        #stickmanK.is-sitting #stickmanBodyGroup {
-            transform: rotate(0deg);
-        }
-        #stickmanK.is-sitting .limb-leg-front {
-            transform: rotate(-88deg);
-            transition: transform 0.35s ease;
-        }
-        #stickmanK.is-sitting .limb-leg-back {
-            transform: rotate(-82deg);
-            transition: transform 0.35s ease;
-        }
-        @keyframes sittingLegSwing1 {
-            0%, 100% { transform: rotate(78deg); }
-            50% { transform: rotate(102deg); }
-        }
-        @keyframes sittingLegSwing2 {
-            0%, 100% { transform: rotate(102deg); }
-            50% { transform: rotate(78deg); }
-        }
-        #stickmanK.is-sitting .shin-front {
-            animation: sittingLegSwing1 1.4s infinite ease-in-out;
-        }
-        #stickmanK.is-sitting .shin-back {
-            animation: sittingLegSwing2 1.4s infinite ease-in-out;
-        }
-        #stickmanK.is-sitting .limb-arm-back {
-            transform: rotate(22deg);
-            transition: transform 0.35s ease;
-        }
-        #stickmanK.is-sitting .limb-arm-front {
-            transform: rotate(-22deg);
-            transition: transform 0.35s ease;
-        }
-        /* Stickman K chạy từ góc trái ra đúng logic chuyển động */
+        #cuteTreeContainer.move-left { transform: translateX(-28vw) scale(0.78); }
+
+        /* Stickman K */
         #stickmanK {
-            position: fixed;
-            bottom: 4.5vh;
-            left: -120px;
-            width: 84px;
-            height: 120px;
-            z-index: 15;
-            pointer-events: none;
+            position: fixed; bottom: 4.5vh; left: -120px; width: 84px; height: 120px;
+            z-index: 15; pointer-events: none; will-change: left, bottom;
             transition: left 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
-        #stickmanK.running-in {
-            left: 56vw;
-        }
-        @media (max-width: 640px) {
-            #stickmanK.running-in {
-                left: 62vw;
-            }
-        }
-        #stickmanK svg {
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-        /* Hiệu ứng nhún nhẹ khi chạy */
-        @keyframes stickmanBounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-        }
-        #stickmanK.is-running #stickmanBodyGroup {
-            animation: stickmanBounce 0.22s infinite ease-in-out;
-        }
-        /* Tư thế chạy nghiêng người về phía trước */
-        #stickmanBodyGroup {
-            transform-origin: 50px 80px;
-            transition: transform 0.35s ease;
-        }
-        #stickmanK.is-running #stickmanBodyGroup {
-            transform: rotate(10deg);
-        }
-        /* Chuyển động tay & chân đối nghịch theo chu kỳ chạy */
-        @keyframes legFrontRun {
-            0%, 100% { transform: rotate(-38deg); }
-            50% { transform: rotate(38deg); }
-        }
-        @keyframes legBackRun {
-            0%, 100% { transform: rotate(38deg); }
-            50% { transform: rotate(-38deg); }
-        }
-        @keyframes armFrontRun {
-            0%, 100% { transform: rotate(42deg); }
-            50% { transform: rotate(-42deg); }
-        }
-        @keyframes armBackRun {
-            0%, 100% { transform: rotate(-42deg); }
-            50% { transform: rotate(42deg); }
-        }
-        @keyframes shinBend {
-            0%, 100% { transform: rotate(12deg); }
-            50% { transform: rotate(52deg); }
-        }
+        #stickmanK.running-in { left: 56vw; }
+        #stickmanK svg { width: 100%; height: 100%; overflow: visible; }
+        #stickmanBodyGroup { transform-origin: 50px 80px; transition: transform 0.35s ease; }
+
         .limb-leg-front, .limb-leg-back { transform-origin: 50px 82px; }
         .limb-arm-front, .limb-arm-back { transform-origin: 50px 52px; }
-        .shin-front { transform-origin: 50px 104px; }
-        .shin-back { transform-origin: 50px 104px; }
+        .shin-front, .shin-back { transform-origin: 50px 104px; }
 
+        #stickmanK.is-sitting {
+            left: calc(50% + 120px); bottom: calc(96px + 112px); z-index: 25;
+            transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #stickmanK.is-dropped {
+            left: calc(50% + 120px); bottom: 4.5vh; z-index: 25;
+            transition: bottom 0.34s cubic-bezier(0.55, 0.06, 0.68, 0.19);
+        }
+        #stickmanK.is-sitting .limb-leg-front { transform: rotate(-88deg); transition: transform 0.35s ease; }
+        #stickmanK.is-sitting .limb-leg-back { transform: rotate(-82deg); transition: transform 0.35s ease; }
+        #stickmanK.is-sitting .shin-front { animation: sittingLegSwing1 1.4s infinite ease-in-out; }
+        #stickmanK.is-sitting .shin-back { animation: sittingLegSwing2 1.4s infinite ease-in-out; }
+        #stickmanK.is-sitting .limb-arm-back { transform: rotate(22deg); }
+        #stickmanK.is-sitting .limb-arm-front { transform: rotate(-22deg); }
+
+        @keyframes sittingLegSwing1 { 0%, 100% { transform: rotate(78deg); } 50% { transform: rotate(102deg); } }
+        @keyframes sittingLegSwing2 { 0%, 100% { transform: rotate(102deg); } 50% { transform: rotate(78deg); } }
+        @keyframes stickmanBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes legFrontRun { 0%, 100% { transform: rotate(-38deg); } 50% { transform: rotate(38deg); } }
+        @keyframes legBackRun { 0%, 100% { transform: rotate(38deg); } 50% { transform: rotate(-38deg); } }
+        @keyframes armFrontRun { 0%, 100% { transform: rotate(42deg); } 50% { transform: rotate(-42deg); } }
+        @keyframes armBackRun { 0%, 100% { transform: rotate(-42deg); } 50% { transform: rotate(42deg); } }
+        @keyframes shinBend { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(52deg); } }
+
+        #stickmanK.is-running #stickmanBodyGroup { animation: stickmanBounce 0.22s infinite ease-in-out; transform: rotate(10deg); }
         #stickmanK.is-running .limb-leg-front { animation: legFrontRun 0.44s infinite ease-in-out; }
-        #stickmanK.is-running .limb-leg-back  { animation: legBackRun 0.44s infinite ease-in-out; }
+        #stickmanK.is-running .limb-leg-back { animation: legBackRun 0.44s infinite ease-in-out; }
         #stickmanK.is-running .limb-arm-front { animation: armFrontRun 0.44s infinite ease-in-out; }
-        #stickmanK.is-running .limb-arm-back  { animation: armBackRun 0.44s infinite ease-in-out; }
-        #stickmanK.is-running .shin-front     { animation: shinBend 0.44s infinite ease-in-out; }
-        #stickmanK.is-running .shin-back      { animation: shinBend 0.44s infinite ease-in-out 0.22s; }
+        #stickmanK.is-running .limb-arm-back { animation: armBackRun 0.44s infinite ease-in-out; }
+        #stickmanK.is-running .shin-front { animation: shinBend 0.44s infinite ease-in-out; }
+        #stickmanK.is-running .shin-back { animation: shinBend 0.44s infinite ease-in-out 0.22s; }
 
-        /* Tư thế đứng thẳng nhìn về phía màn hình & giơ tay vẫy chào */
-        @keyframes armWaveHello {
-            0%, 100% { transform: rotate(-145deg); }
-            50% { transform: rotate(-115deg); }
-        }
-        #stickmanK.is-waving #stickmanBodyGroup {
-            transform: rotate(0deg);
-        }
-        #stickmanK.is-waving .limb-leg-front {
-            transform: rotate(-12deg);
-            transition: transform 0.35s ease;
-        }
-        #stickmanK.is-waving .limb-leg-back {
-            transform: rotate(12deg);
-            transition: transform 0.35s ease;
-        }
-        #stickmanK.is-waving .limb-arm-back {
-            transform: rotate(22deg);
-            transition: transform 0.35s ease;
-        }
-        #stickmanK.is-waving .limb-arm-front {
-            animation: armWaveHello 0.55s infinite ease-in-out;
-        }
+        @keyframes armWaveHello { 0%, 100% { transform: rotate(-145deg); } 50% { transform: rotate(-115deg); } }
+        #stickmanK.is-waving #stickmanBodyGroup { transform: rotate(0deg); }
+        #stickmanK.is-waving .limb-leg-front { transform: rotate(-12deg); }
+        #stickmanK.is-waving .limb-leg-back { transform: rotate(12deg); }
+        #stickmanK.is-waving .limb-arm-back { transform: rotate(22deg); }
+        #stickmanK.is-waving .limb-arm-front { animation: armWaveHello 0.55s infinite ease-in-out; }
 
-        /* Tư thế giơ 2 tay nâng khung nhạc và run tay run chân mãi mãi */
         @keyframes holdTrembleBody {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
             25% { transform: translate(-1.2px, 1.5px) rotate(-0.8deg); }
             50% { transform: translate(1.2px, 0.5px) rotate(0.8deg); }
             75% { transform: translate(-0.8px, 2px) rotate(-0.5deg); }
         }
-        @keyframes armHoldTrembleLeft {
-            0%, 100% { transform: rotate(-158deg) scaleY(2.15); }
-            50% { transform: rotate(-152deg) scaleY(2.15); }
-        }
-        @keyframes armHoldTrembleRight {
-            0%, 100% { transform: rotate(158deg) scaleY(2.15); }
-            50% { transform: rotate(152deg) scaleY(2.15); }
-        }
-        @keyframes legHoldTrembleLeft {
-            0%, 100% { transform: rotate(-18deg); }
-            50% { transform: rotate(-12deg); }
-        }
-        @keyframes legHoldTrembleRight {
-            0%, 100% { transform: rotate(18deg); }
-            50% { transform: rotate(12deg); }
-        }
-        #stickmanK.is-holding #stickmanBodyGroup {
-            animation: holdTrembleBody 0.14s infinite linear;
-        }
-        #stickmanK.is-holding .limb-arm-front {
-            animation: armHoldTrembleLeft 0.11s infinite linear;
-        }
-        #stickmanK.is-holding .limb-arm-back {
-            animation: armHoldTrembleRight 0.11s infinite linear;
-        }
-        #stickmanK.is-holding .limb-leg-front {
-            animation: legHoldTrembleLeft 0.13s infinite linear;
-        }
-        #stickmanK.is-holding .limb-leg-back {
-            animation: legHoldTrembleRight 0.13s infinite linear;
-        }
+        @keyframes armHoldTrembleLeft { 0%, 100% { transform: rotate(-158deg) scaleY(2.15); } 50% { transform: rotate(-152deg) scaleY(2.15); } }
+        @keyframes armHoldTrembleRight { 0%, 100% { transform: rotate(158deg) scaleY(2.15); } 50% { transform: rotate(152deg) scaleY(2.15); } }
+        @keyframes legHoldTrembleLeft { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(-12deg); } }
+        @keyframes legHoldTrembleRight { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(12deg); } }
 
-        /* Hiệu ứng sợi tơ nhện bắn ra từ mép trái kéo chú Stickman K đi vào */
+        #stickmanK.is-holding #stickmanBodyGroup { animation: holdTrembleBody 0.14s infinite linear; }
+        #stickmanK.is-holding .limb-arm-front { animation: armHoldTrembleLeft 0.11s infinite linear; }
+        #stickmanK.is-holding .limb-arm-back { animation: armHoldTrembleRight 0.11s infinite linear; }
+        #stickmanK.is-holding .limb-leg-front { animation: legHoldTrembleLeft 0.13s infinite linear; }
+        #stickmanK.is-holding .limb-leg-back { animation: legHoldTrembleRight 0.13s infinite linear; }
+
         #spiderWebLine {
-            position: fixed;
-            left: 0;
-            height: 44px;
-            width: 0;
-            z-index: 26;
-            pointer-events: none;
-            opacity: 0;
-            transform: translateY(-50%);
+            position: fixed; left: 0; height: 44px; width: 0; z-index: 26; pointer-events: none;
+            opacity: 0; transform: translateY(-50%);
             transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
         }
-        #spiderWebLine.show {
-            opacity: 1;
-        }
+        #spiderWebLine.show { opacity: 1; }
         #spiderWebLine.pull-back {
             transition: width 0.65s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.25s ease 0.48s;
-            width: 0 !important;
-            opacity: 0;
+            width: 0 !important; opacity: 0;
         }
         #stickmanK.is-pulled {
             left: -130px !important;
             transition: left 0.65s cubic-bezier(0.55, 0.06, 0.68, 0.19) !important;
         }
-        #stickmanK.is-pulled #stickmanBodyGroup {
-            transform: rotate(-28deg);
-            transition: transform 0.2s ease;
-        }
-        #stickmanK.is-pulled .limb-arm-front {
-            transform: rotate(-145deg);
-        }
-        #stickmanK.is-pulled .limb-arm-back {
-            transform: rotate(145deg);
-        }
+        #stickmanK.is-pulled #stickmanBodyGroup { transform: rotate(-28deg); }
+        #stickmanK.is-pulled .limb-arm-front { transform: rotate(-145deg); }
+        #stickmanK.is-pulled .limb-arm-back { transform: rotate(145deg); }
 
-        /* Tối ưu lại kích thước cây thông & stickman khi xoay ngang điện thoại */
-        @media (orientation: landscape) and (max-height: 520px) {
-            .star-peak-wrapper {
-                width: 72px;
-                height: 72px;
-            }
-            .cute-tree-text {
-                font-size: 0.78rem !important;
-            }
-        }
-
-        /* Khung phát nhạc mini (nhac2.mp3) nằm căn chính giữa ngay phía trên đầu chú Stickman K */
+        /* Mini Music Player */
         #miniMusicPlayer {
-            position: fixed;
-            left: calc(56vw + 42px);
-            bottom: calc(4.5vh + 138px);
-            z-index: 45;
-            width: 268px;
-            background: rgba(120, 125, 132, 0.88);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            opacity: 0;
-            transform: translateX(-50%) translateY(-65vh) scale(0.95);
-            pointer-events: none;
-            transition: opacity 0.35s ease;
+            position: fixed; left: calc(56vw + 42px); bottom: calc(4.5vh + 138px); z-index: 45;
+            width: 268px; background: rgba(120, 125, 132, 0.88);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.25);
+            opacity: 0; transform: translateX(-50%) translateY(-65vh) scale(0.95);
+            pointer-events: none; transition: opacity 0.35s ease;
         }
         @keyframes musicDropDown {
-            0% {
-                opacity: 1;
-                transform: translateX(-50%) translateY(-65vh) scale(0.96);
-            }
-            72% {
-                opacity: 1;
-                transform: translateX(-50%) translateY(18px) scale(1);
-            }
-            86% {
-                opacity: 1;
-                transform: translateX(-50%) translateY(-6px) scale(1);
-            }
-            100% {
-                opacity: 1;
-                transform: translateX(-50%) translateY(12px) scale(1);
-            }
+            0% { opacity: 1; transform: translateX(-50%) translateY(-65vh) scale(0.96); }
+            72% { opacity: 1; transform: translateX(-50%) translateY(18px) scale(1); }
+            86% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(12px) scale(1); }
         }
         @keyframes musicHeldTremble {
             0%, 100% { transform: translateX(-50%) translateY(12px) rotate(0deg); }
@@ -498,267 +208,228 @@
             75% { transform: translateX(calc(-50% - 0.8px)) translateY(14px) rotate(-0.4deg); }
         }
         #miniMusicPlayer.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(12px) scale(1);
-            pointer-events: auto;
-            animation:
-                musicDropDown 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-                musicHeldTremble 0.14s 0.85s infinite linear;
-        }
-        @media (max-width: 640px) {
-            #miniMusicPlayer {
-                width: 216px;
-                left: calc(62vw + 42px);
-                bottom: calc(4.5vh + 132px);
-                padding: 8px 10px;
-                gap: 8px;
-            }
-        }
-        @media (orientation: landscape) and (max-height: 520px) {
-            #miniMusicPlayer {
-                width: 216px;
-                left: calc(56vw + 33px);
-                bottom: calc(5vh + 112px);
-                padding: 8px 10px;
-                gap: 8px;
-            }
+            opacity: 1; transform: translateX(-50%) translateY(12px) scale(1); pointer-events: auto;
+            animation: musicDropDown 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, musicHeldTremble 0.14s 0.85s infinite linear;
         }
         .mini-cover {
-            width: 74px;
-            height: 74px;
-            border-radius: 12px;
-            background: #ffffff;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #475569;
-            font-size: 28px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
+            width: 74px; height: 74px; border-radius: 12px; background: #fff; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; color: #475569;
+            font-size: 28px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); overflow: hidden;
         }
-        .mini-cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        @media (max-width: 640px) {
-            .mini-cover {
-                width: 56px;
-                height: 56px;
-                font-size: 22px;
-            }
-        }
-        /* Thanh trượt tiến trình & âm lượng cho khung nhạc mini */
+        .mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .mini-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 3px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.75);
-            outline: none;
-            cursor: pointer;
+            -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+            border-radius: 999px; background: rgba(255, 255, 255, 0.75); outline: none; cursor: pointer;
         }
         .mini-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #ffffff;
-            cursor: pointer;
-            box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+            -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%;
+            background: #fff; cursor: pointer; box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
         }
         .mini-slider::-moz-range-thumb {
-            width: 10px;
-            height: 10px;
-            border: none;
-            border-radius: 50%;
-            background: #ffffff;
-            cursor: pointer;
+            width: 10px; height: 10px; border: none; border-radius: 50%; background: #fff; cursor: pointer;
         }
 
-        /* Lời chúc Giáng sinh chạy từng chữ cái màu vàng neon lấp lánh phía trên khung nhạc */
-        #neonWishBox {
-            position: fixed;
-            left: calc(56vw + 42px);
-            bottom: calc(4.5vh + 266px);
-            z-index: 44;
-            width: min(58vw, 720px);
-            max-height: none;
-            overflow: visible;
+        /* Bức thư chúc mừng Giáng sinh mở ra khi bấm vào Spider-Man */
+        #letterModal {
+            position: fixed; inset: 0; z-index: 60;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        #letterModal.open {
+            opacity: 1; pointer-events: auto;
+        }
+        .letter-paper {
+            position: relative;
+            width: min(92vw, 520px);
+            max-height: 82vh;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #fffdf5 0%, #fef3c7 100%);
+            color: #451a03;
+            border-radius: 20px;
+            border: 3px solid #dc2626;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(254, 243, 199, 0.25);
+            padding: 28px 24px 24px;
+            transform: scale(0.86) translateY(20px);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #letterModal.open .letter-paper {
+            transform: scale(1) translateY(0);
+        }
+        .letter-stamp {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 48px; height: 48px; border-radius: 999px;
+            background: #dc2626; color: #fef08a; font-size: 24px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+            margin-bottom: 10px;
+        }
+
+        /* Dòng tín hiệu phía trên khung nhạc */
+        #spiderHintBadge {
+            position: fixed; left: calc(56vw + 42px); bottom: calc(4.5vh + 266px); z-index: 46;
             transform: translateX(-50%);
-            padding: 4px 12px;
-            text-align: center;
-            font-family: 'Be Vietnam Pro', sans-serif;
-            font-size: clamp(11px, 1.05vw, 14px);
-            font-weight: 700;
-            line-height: 1.42;
+            padding: 7px 16px; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1.5px solid rgba(250, 204, 21, 0.75);
             color: #fef08a;
-            text-shadow:
-                0 0 6px rgba(254, 240, 138, 0.95),
-                0 0 14px rgba(250, 204, 21, 0.85),
-                0 0 26px rgba(234, 179, 8, 0.7);
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.5s ease;
+            font-size: clamp(12px, 1.15vw, 15px);
+            font-weight: 800; letter-spacing: 0.03em; white-space: nowrap;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            pointer-events: none; opacity: 0;
+            transition: opacity 0.45s ease;
         }
-        #neonWishBox.show {
+        #spiderHintBadge.show {
             opacity: 1;
-            animation: neonWishSparkle 2.2s ease-in-out infinite;
+            animation: hintPulse 1.8s ease-in-out infinite;
         }
-        @keyframes neonWishSparkle {
-            0%, 100% {
-                filter: brightness(1);
-                text-shadow:
-                    0 0 6px rgba(254, 240, 138, 0.95),
-                    0 0 14px rgba(250, 204, 21, 0.85),
-                    0 0 26px rgba(234, 179, 8, 0.7);
-            }
-            50% {
-                filter: brightness(1.18);
-                text-shadow:
-                    0 0 10px rgba(255, 255, 255, 1),
-                    0 0 20px rgba(254, 240, 138, 1),
-                    0 0 34px rgba(250, 204, 21, 0.95);
-            }
+        @keyframes hintPulse {
+            0%, 100% { transform: translateX(-50%) translateY(0) scale(1); box-shadow: 0 0 18px rgba(250, 204, 21, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45); }
+            50% { transform: translateX(-50%) translateY(-4px) scale(1.04); box-shadow: 0 0 26px rgba(250, 204, 21, 0.65), 0 10px 24px rgba(0, 0, 0, 0.5); }
         }
-        .wish-cursor {
-            display: inline-block;
-            width: 2px;
-            height: 1em;
-            background: #fef08a;
-            margin-left: 2px;
-            vertical-align: -2px;
-            box-shadow: 0 0 8px #facc15;
-            animation: wishBlink 0.75s step-end infinite;
+
+        /* Nút bình luận nằm kế bên phải khung nhạc mini */
+        #commentBtn {
+            position: fixed;
+            left: calc(56vw + 42px + 146px);
+            bottom: calc(4.5vh + 150px);
+            z-index: 46;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+            width: 56px; height: 56px; border-radius: 16px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(56, 189, 248, 0.6);
+            color: #e0f2fe;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.28), 0 10px 24px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            opacity: 0; pointer-events: none;
+            transform: scale(0.8);
+            transition: opacity 0.4s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
         }
-        @keyframes wishBlink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
+        #commentBtn.show { opacity: 1; pointer-events: auto; transform: scale(1); }
+        #commentBtn:hover { background: rgba(30, 41, 59, 0.95); transform: scale(1.06); }
+        #commentBtn:active { transform: scale(0.94); }
+
+        /* Mini K & Spider-Man */
+        #miniKLayer { position: fixed; inset: 0; pointer-events: none; z-index: 14; opacity: 0; transition: opacity 0.6s ease; }
+        #miniKLayer.show { opacity: 1; }
+        .mini-k { position: fixed; bottom: 3.2vh; left: 0; width: 44px; height: 62px; will-change: transform; }
+        .mini-k svg { width: 100%; height: 100%; overflow: visible; }
+        .mini-k-body { transform-origin: 50px 80px; animation: miniKBounce 0.24s infinite ease-in-out; }
+        @keyframes miniKBounce { 0%, 100% { transform: translateY(0) rotate(6deg); } 50% { transform: translateY(-5px) rotate(6deg); } }
+        .mini-k .limb-leg-front { transform-origin: 50px 82px; animation: legFrontRun 0.42s infinite ease-in-out; }
+        .mini-k .limb-leg-back { transform-origin: 50px 82px; animation: legBackRun 0.42s infinite ease-in-out; }
+        .mini-k .shin-front { transform-origin: 50px 104px; animation: shinBend 0.42s infinite ease-in-out; }
+        .mini-k .shin-back { transform-origin: 50px 104px; animation: shinBend 0.42s infinite ease-in-out 0.21s; }
+
+        #spiderSwingLayer { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; overflow: hidden; }
+        #spiderSwingLayer.show { opacity: 1; }
+        #spiderSwingCanvas { z-index: 30; }
+        #spiderStickman {
+            position: fixed; top: 0; left: 0; width: 78px; height: 102px;
+            z-index: 31; transform-origin: 50% 42%; will-change: transform;
+            pointer-events: auto; cursor: pointer;
+            filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.55));
         }
+        #spiderStickman:active { filter: drop-shadow(0 0 16px rgba(254, 240, 138, 1)); }
+
+        /* Hộp thoại Bình luận / Gửi lời nhắn */
+        #commentModal {
+            position: fixed; inset: 0; z-index: 65;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #commentModal.open { opacity: 1; pointer-events: auto; }
+        .comment-card {
+            position: relative; width: min(92vw, 440px); max-height: 82vh;
+            display: flex; flex-direction: column;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 20px; padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 25px rgba(56, 189, 248, 0.2);
+            transform: scale(0.9) translateY(16px);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #commentModal.open .comment-card { transform: scale(1) translateY(0); }
+
+        /* Responsive */
         @media (max-width: 640px) {
-            #neonWishBox {
-                left: calc(62vw + 42px);
-                bottom: calc(4.5vh + 236px);
-                width: min(76vw, 440px);
-                font-size: 9.5px;
-                line-height: 1.35;
-            }
+            #cuteTreeContainer.move-left { transform: translateX(-18vw) scale(0.68); }
+            #stickmanK.is-sitting { left: calc(50% + 86px); bottom: calc(80px + 112px); }
+            #stickmanK.is-dropped { left: calc(50% + 86px); bottom: 4.5vh; }
+            #stickmanK.running-in { left: 62vw; }
+            #miniMusicPlayer { width: 216px; left: calc(62vw + 42px); bottom: calc(4.5vh + 132px); padding: 8px 10px; gap: 8px; }
+            #spiderHintBadge { left: calc(62vw + 42px); bottom: calc(4.5vh + 236px); font-size: 11px; padding: 6px 12px; }
+            #commentBtn { left: calc(62vw + 42px + 116px); bottom: calc(4.5vh + 136px); width: 46px; height: 46px; border-radius: 13px; }
+            .mini-cover { width: 56px; height: 56px; font-size: 22px; }
+            .mini-k { width: 36px; height: 52px; bottom: 2.5vh; }
+            #spiderStickman { width: 62px; height: 82px; }
         }
         @media (orientation: landscape) and (max-height: 520px) {
-            #neonWishBox {
-                left: calc(56vw + 33px);
-                bottom: calc(5vh + 206px);
-                width: min(64vw, 600px);
-                max-height: none;
-                overflow: visible;
-                font-size: 9.5px;
-                line-height: 1.3;
-            }
-        }
-
-        /* Đàn Stickman chữ K mini chạy lòng vòng trên đồi tuyết */
-        #miniKLayer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 14;
-            opacity: 0;
-            transition: opacity 0.6s ease;
-        }
-        #miniKLayer.show {
-            opacity: 1;
-        }
-        .mini-k {
-            position: fixed;
-            bottom: 3.2vh;
-            left: 0;
-            width: 44px;
-            height: 62px;
-            will-change: transform;
-        }
-        .mini-k svg {
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-        .mini-k-body {
-            transform-origin: 50px 80px;
-            animation: miniKBounce 0.24s infinite ease-in-out;
-        }
-        @keyframes miniKBounce {
-            0%, 100% { transform: translateY(0) rotate(6deg); }
-            50% { transform: translateY(-5px) rotate(6deg); }
-        }
-        .mini-k .limb-leg-front { transform-origin: 50px 82px; animation: legFrontRun 0.42s infinite ease-in-out; }
-        .mini-k .limb-leg-back  { transform-origin: 50px 82px; animation: legBackRun 0.42s infinite ease-in-out; }
-        .mini-k .shin-front     { transform-origin: 50px 104px; animation: shinBend 0.42s infinite ease-in-out; }
-        .mini-k .shin-back      { transform-origin: 50px 104px; animation: shinBend 0.42s infinite ease-in-out 0.21s; }
-        @media (max-width: 640px) {
-            .mini-k {
-                width: 36px;
-                height: 52px;
-                bottom: 2.5vh;
-            }
-        }
-
-        /* Stickman Người Nhện bắn tơ đu dây qua lại ở đằng sau góc trên cùng Trang 2 */
-        #spiderSwingLayer {
-            position: fixed;
-            inset: 0;
-            z-index: 6;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.8s ease;
-            overflow: hidden;
-        }
-        #spiderSwingLayer.show {
-            opacity: 1;
-        }
-        #spiderSwingCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 6;
-        }
-        #spiderStickman {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 78px;
-            height: 102px;
-            z-index: 7;
-            transform-origin: 50% 42%;
-            will-change: transform;
-        }
-        @media (max-width: 640px) {
-            #spiderStickman {
-                width: 62px;
-                height: 82px;
-            }
+            #cuteTreeContainer.move-left { transform: translateX(-28vw) scale(0.85); }
+            .star-peak-wrapper { width: 72px; height: 72px; }
+            .cute-tree-text { font-size: 0.78rem !important; }
+            #miniMusicPlayer { width: 216px; left: calc(56vw + 33px); bottom: calc(5vh + 112px); padding: 8px 10px; gap: 8px; }
+            #spiderHintBadge { left: calc(56vw + 33px); bottom: calc(5vh + 206px); font-size: 11px; padding: 5px 12px; }
+            #commentBtn { left: calc(56vw + 33px + 116px); bottom: calc(5vh + 116px); width: 46px; height: 46px; border-radius: 13px; }
         }
     </style>
 </head>
 <body>
-
-    <!-- Nhạc nền tự động phát khi mở khóa (nhac.mp3) -->
     <audio id="bgMusic" src="nhac.mp3" loop preload="auto"></audio>
-
-    <!-- Nhạc đặc biệt trong khung phát nhạc mini (nhac2.mp3) -->
     <audio id="specialMusic" src="nhac2.mp3" preload="metadata"></audio>
 
-    <!-- Nút bật/tắt nhạc nền ở góc trên bên phải -->
     <button id="musicBtn" aria-label="Bật hoặc tắt nhạc nền"
         class="fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-slate-900/75 hover:bg-slate-800/90 border border-sky-300/40 backdrop-blur-md flex items-center justify-center text-xl shadow-lg transition active:scale-95 cursor-pointer">
         🔇
     </button>
 
-    <!-- Khung phát nhạc mini (nhac2.mp3) nằm căn chính giữa ngay phía trên đầu chú Stickman K -->
+    <button id="commentBtn" type="button" aria-label="Mở khung gửi lời nhắn" title="Bình luận / Gửi lời nhắn">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            <circle cx="8.5" cy="12" r="1" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+            <circle cx="15.5" cy="12" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="text-[9px] font-bold leading-none text-sky-200 tracking-tight">Lời nhắn</span>
+    </button>
+
+    <div id="commentModal" role="dialog" aria-modal="true" aria-labelledby="commentTitle">
+        <div class="comment-card">
+            <button id="closeCommentBtn" type="button" aria-label="Đóng bình luận"
+                class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 font-bold flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+            <h2 id="commentTitle" class="text-lg font-extrabold text-sky-300 mb-1">💬 Gửi lời nhắn</h2>
+            <p class="text-xs text-slate-300 mb-3">Viết gì đó lại đây nha, lưu trực tiếp trên web để cùng xem lại ✨</p>
+
+            <form id="commentForm" class="flex flex-col gap-2 mb-3">
+                <input id="commentAuthor" type="text" placeholder="Tên của bạn (tùy chọn)..."
+                    class="w-full rounded-xl bg-slate-950/80 border border-sky-400/35 px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300 transition" />
+                <textarea id="commentInput" rows="2" placeholder="Nhập thông điệp muốn gửi..."
+                    class="w-full rounded-xl bg-slate-950/80 border border-sky-400/35 px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300 transition resize-none"></textarea>
+                <div class="flex items-center justify-between gap-2">
+                    <span id="commentStatus" class="text-xs font-medium text-emerald-300 min-h-[16px]"></span>
+                    <button id="sendCommentBtn" type="submit"
+                        class="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-bold px-4 py-1.5 shadow transition active:scale-95 cursor-pointer">
+                        Gửi
+                    </button>
+                </div>
+            </form>
+
+            <div class="border-t border-slate-700/80 pt-3 flex-1 overflow-y-auto space-y-2 pr-1" id="commentList">
+                <p class="text-xs text-slate-400 text-center py-4">Chưa có lời nhắn nào. Hãy là người đầu tiên gửi nhé! 🎄</p>
+            </div>
+        </div>
+    </div>
+
     <div id="miniMusicPlayer" aria-label="Trình phát nhạc đặc biệt">
         <div class="mini-cover" aria-hidden="true">
             <img src="anh.jpg" alt="Ảnh bìa nhạc" onerror="this.style.display='none'; this.parentElement.textContent='🎵';">
@@ -785,41 +456,49 @@
         </div>
     </div>
 
-    <!-- Lời chúc Giáng sinh màu vàng neon lấp lánh chạy từng chữ cái phía trên khung nhạc -->
-    <div id="neonWishBox" aria-live="polite"></div>
+    <div id="spiderHintBadge" aria-live="polite">🕸️ Bắt Anh Nhện Nhọ Lại</div>
 
-    <!-- Canvas tuyết rơi -->
+    <!-- Hộp thư chúc mừng Giáng sinh mở ra khi bấm vào Spider-Man -->
+    <div id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+        <div class="letter-paper">
+            <button id="closeLetterBtn" type="button" aria-label="Đóng bức thư"
+                class="absolute top-3 right-3 w-9 h-9 rounded-full bg-red-600/10 hover:bg-red-600/20 text-red-700 font-bold flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+            <div class="text-center mb-3">
+                <div class="letter-stamp">💌</div>
+                <h2 id="letterTitle" class="text-xl sm:text-2xl font-extrabold text-red-700">Thư Giáng Sinh</h2>
+                <p class="text-xs font-semibold text-amber-800/80 mt-0.5">Gửi riêng cho bạn 🎄</p>
+            </div>
+            <div class="border-t-2 border-dashed border-red-300 my-3"></div>
+            <p id="letterContent" class="text-sm sm:text-base leading-relaxed font-medium text-amber-950 whitespace-pre-line"></p>
+            <div class="mt-5 text-center">
+                <button id="closeLetterBtnBottom" type="button"
+                    class="rounded-full bg-red-600 hover:bg-red-700 text-amber-50 font-bold text-sm px-6 py-2 shadow-md transition active:scale-95 cursor-pointer">
+                    Đóng thư
+                </button>
+            </div>
+        </div>
+    </div>
+
     <canvas id="snowCanvas"></canvas>
-
-    <!-- Canvas cây thông Noel hạt neon & chữ xếp hình -->
     <canvas id="treeCanvas"></canvas>
 
-    <!-- Dãy đồi tuyết trắng phía dưới -->
     <div class="snow-hills">
-        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
             <path d="M0,95 C240,40 420,130 720,85 C1020,40 1220,115 1440,70 L1440,160 L0,160 Z" fill="#cbd5e1" opacity="0.55"/>
             <path d="M0,115 C300,65 560,145 860,100 C1140,60 1300,120 1440,95 L1440,160 L0,160 Z" fill="#f1f5f9"/>
         </svg>
     </div>
 
-    <!-- TRANG 1: Ô nhập Họ và Tên đặt gọn trên nền cây thông -->
     <div id="page1" class="page-layer page-visible z-20 flex flex-col items-center justify-end pb-20 sm:pb-24 px-4">
         <form id="passForm" class="glass-box w-full max-w-md rounded-2xl p-5 sm:p-6 text-center">
-            <label for="nameInput" class="block text-sm font-semibold tracking-wide text-sky-200 mb-3">
-                Nhập Họ và Tên
-            </label>
+            <label for="nameInput" class="block text-sm font-semibold tracking-wide text-sky-200 mb-3">Nhập Họ và Tên</label>
             <div class="flex items-center gap-2">
-                <input
-                    id="nameInput"
-                    type="text"
-                    autocomplete="off"
-                    placeholder="Nhập Họ và Tên..."
-                    class="flex-1 rounded-xl bg-slate-950/75 border border-sky-400/40 px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/40 transition"
-                />
-                <button
-                    type="submit"
-                    class="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold px-5 py-2.5 shadow-lg transition active:scale-95 cursor-pointer"
-                >
+                <input id="nameInput" type="text" autocomplete="off" placeholder="Nhập Họ và Tên..."
+                    class="flex-1 rounded-xl bg-slate-950/75 border border-sky-400/40 px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/40 transition" />
+                <button type="submit"
+                    class="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold px-5 py-2.5 shadow-lg transition active:scale-95 cursor-pointer">
                     Mở
                 </button>
             </div>
@@ -827,540 +506,261 @@
         </form>
     </div>
 
-    <!-- TRANG 2: Cây thông 14 tầng bằng tên với phông chữ dễ thương -->
     <div id="page2" class="page-layer page-hidden z-10 flex flex-col items-center justify-end pb-0 px-2 pointer-events-none select-none">
         <div id="cuteTreeContainer" class="flex flex-col items-center justify-end text-center w-full h-full pt-8"></div>
     </div>
 
-    <!-- Nhân vật Stickman chữ K tròn trịa, thẳng nét (đội mũ ông già Noel) -->
     <div id="stickmanK" class="is-sitting" aria-hidden="true">
-        <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 100 140">
             <g id="stickmanBodyGroup">
-                <!-- Tay sau -->
-                <g class="limb-arm-back">
-                    <line x1="50" y1="52" x2="50" y2="82" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
-                </g>
-                <!-- Chân sau (đùi + cẳng chân) -->
+                <g class="limb-arm-back"><line x1="50" y1="52" x2="50" y2="82" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g>
                 <g class="limb-leg-back">
-                    <line x1="50" y1="82" x2="50" y2="104" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                    <g class="shin-back">
-                        <line x1="50" y1="104" x2="50" y2="128" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
-                    </g>
+                    <line x1="50" y1="82" x2="50" y2="104" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+                    <g class="shin-back"><line x1="50" y1="104" x2="50" y2="128" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g>
                 </g>
-                <!-- Thân người thẳng -->
-                <line x1="50" y1="44" x2="50" y2="82" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                <!-- Đầu tròn đều nền trong suốt + viền trắng và chữ K trắng thẳng nét bên trong -->
-                <circle cx="50" cy="24" r="21" fill="none" stroke="#ffffff" stroke-width="5"/>
-                <!-- Mũ ông già Noel trên đầu chú Stickman K -->
+                <line x1="50" y1="44" x2="50" y2="82" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="50" cy="24" r="21" fill="none" stroke="#fff" stroke-width="5"/>
                 <g transform="translate(0, -1)">
                     <path d="M29,12 C34,-12 58,-15 73,-4 C68,2 62,1 57,8 Z" fill="#ef4444" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/>
                     <path d="M62,-8 Q74,-5 76,6" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
-                    <circle cx="77" cy="7" r="5" fill="#ffffff"/>
-                    <rect x="27" y="8" width="46" height="8" rx="4" fill="#ffffff"/>
+                    <circle cx="77" cy="7" r="5" fill="#fff"/>
+                    <rect x="27" y="8" width="46" height="8" rx="4" fill="#fff"/>
                 </g>
-                <line x1="41" y1="10" x2="41" y2="38" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                <line x1="41" y1="24" x2="62" y2="10" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                <line x1="41" y1="24" x2="63" y2="38" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                <!-- Chân trước (đùi + cẳng chân) -->
+                <line x1="41" y1="10" x2="41" y2="38" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="41" y1="24" x2="62" y2="10" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+                <line x1="41" y1="24" x2="63" y2="38" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
                 <g class="limb-leg-front">
-                    <line x1="50" y1="82" x2="50" y2="104" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                    <g class="shin-front">
-                        <line x1="50" y1="104" x2="50" y2="128" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
-                    </g>
+                    <line x1="50" y1="82" x2="50" y2="104" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+                    <g class="shin-front"><line x1="50" y1="104" x2="50" y2="128" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g>
                 </g>
-                <!-- Tay trước -->
-                <g class="limb-arm-front">
-                    <line x1="50" y1="52" x2="50" y2="82" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
-                </g>
+                <g class="limb-arm-front"><line x1="50" y1="52" x2="50" y2="82" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g>
             </g>
         </svg>
     </div>
 
-    <!-- Lớp chứa các chú Stickman chữ K mini chạy lòng vòng -->
     <div id="miniKLayer" aria-hidden="true"></div>
 
-    <!-- Stickman Người Nhện bắn tơ đu dây qua lại ở đằng sau góc trên cùng Trang 2 -->
     <div id="spiderSwingLayer" aria-hidden="true">
         <canvas id="spiderSwingCanvas"></canvas>
-        <div id="spiderStickman">
-            <svg viewBox="0 0 110 140" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                <!-- Tay trái giơ ra sau -->
+        <div id="spiderStickman" role="button" tabindex="0" title="Bấm vào để mở thư Giáng sinh" aria-label="Bấm vào Spider-Man để mở bức thư chúc mừng Giáng sinh">
+            <svg viewBox="0 0 110 140" width="100%" height="100%">
                 <path d="M52,58 L20,76" stroke="#1d4ed8" stroke-width="11" stroke-linecap="round"/>
                 <path d="M31,70 L20,76" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
                 <path d="M29,67 L22,78 M25,65 L19,75" stroke="#111827" stroke-width="1.2"/>
-                <!-- Tay phải vươn cao nắm sợi tơ -->
                 <path d="M58,58 L92,26" stroke="#1d4ed8" stroke-width="11" stroke-linecap="round"/>
                 <path d="M78,39 L92,26" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
                 <path d="M81,32 L89,37 M85,27 L93,32" stroke="#111827" stroke-width="1.2"/>
-                <!-- Chân trái co -->
                 <path d="M52,92 L38,112 L52,126" fill="none" stroke="#1d4ed8" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M46,120 L52,126" stroke="#ef4444" stroke-width="11.5" stroke-linecap="round"/>
-                <!-- Chân phải duỗi -->
                 <path d="M58,92 L78,128" stroke="#1d4ed8" stroke-width="11.5" stroke-linecap="round"/>
                 <path d="M71,115 L78,128" stroke="#ef4444" stroke-width="11.5" stroke-linecap="round"/>
-                <!-- Thân xanh + giữa ngực đỏ -->
                 <path d="M48,54 Q55,52 62,54 L60,94 L50,94 Z" fill="#1d4ed8"/>
                 <path d="M50.5,54 Q55,53 59.5,54 L58.5,88 L51.5,88 Z" fill="#ef4444"/>
-                <!-- Biểu tượng nhện xanh lá trước ngực -->
                 <ellipse cx="55" cy="68" rx="3.2" ry="4.5" fill="#4ade80"/>
                 <path d="M51,66 L48,64 M51,69 L48,70 M59,66 L62,64 M59,69 L62,70" stroke="#4ade80" stroke-width="1.2" stroke-linecap="round"/>
-                <!-- Đầu tròn đỏ có vân mạng nhện -->
                 <circle cx="55" cy="30" r="22" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
                 <path d="M35,24 Q55,30 75,24 M34,34 Q55,40 76,34 M42,12 Q55,30 42,48 M68,12 Q55,30 68,48 M55,8 L55,52" fill="none" stroke="#111827" stroke-width="1" opacity="0.55"/>
-                <!-- Hai mắt trắng đặc trưng -->
-                <path d="M38,24 Q47,23 50,35 Q40,39 38,24 Z" fill="#ffffff" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M72,24 Q63,23 60,35 Q70,39 72,24 Z" fill="#ffffff" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M38,24 Q47,23 50,35 Q40,39 38,24 Z" fill="#fff" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M72,24 Q63,23 60,35 Q70,39 72,24 Z" fill="#fff" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
             </svg>
         </div>
     </div>
 
-    <!-- Sợi tơ nhện có đầu màng nhện xòe ra giống mẫu để kéo chú K về bên trái -->
     <div id="spiderWebLine" aria-hidden="true">
-        <svg viewBox="0 0 320 44" preserveAspectRatio="none" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <!-- Thân sợi tơ mảnh kéo dài từ mép trái -->
-            <line x1="0" y1="22" x2="275" y2="22" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+        <svg viewBox="0 0 320 44" preserveAspectRatio="none" width="100%" height="100%">
+            <line x1="0" y1="22" x2="275" y2="22" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
             <line x1="18" y1="20.5" x2="125" y2="20.5" stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round"/>
             <line x1="150" y1="23.5" x2="262" y2="23.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
-            <!-- Đầu màng nhện xòe hình nón bám vào người chú K -->
-            <path d="M270,22 L314,6 M270,22 L318,16 M270,22 L318,28 M270,22 L314,38" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M286,16 Q291,22 286,28 M298,12 Q305,22 298,32 M310,8 Q316,22 310,36" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
-            <path d="M314,6 Q312,13 318,16 Q314,22 318,28 Q312,31 314,38" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M270,22 L314,6 M270,22 L318,16 M270,22 L318,28 M270,22 L314,38" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M286,16 Q291,22 286,28 M298,12 Q305,22 298,32 M310,8 Q316,22 310,36" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M314,6 Q312,13 318,16 Q314,22 318,28 Q312,31 314,38" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
     </div>
 
     <script>
-        /* =========================================================
-           1. HIỆU ỨNG TUYẾT RƠI NỀN
-           ========================================================= */
-        const snowCanvas = document.getElementById('snowCanvas');
-        const sCtx = snowCanvas.getContext('2d');
-        let sWidth = 0, sHeight = 0;
-        let snowflakes = [];
+        const $ = id => document.getElementById(id);
 
-        function resizeSnow() {
-            sWidth = snowCanvas.width = window.innerWidth;
-            sHeight = snowCanvas.height = window.innerHeight;
-            const count = Math.min(Math.floor(sWidth / 8), 160);
-            snowflakes = [];
-            for (let i = 0; i < count; i++) {
-                snowflakes.push({
-                    x: Math.random() * sWidth,
-                    y: Math.random() * sHeight,
-                    r: Math.random() * 2.8 + 0.8,
-                    vy: Math.random() * 1.1 + 0.45,
-                    vx: (Math.random() - 0.5) * 0.4,
-                    alpha: Math.random() * 0.65 + 0.25,
-                    swing: Math.random() * Math.PI * 2
+        /* CẤU HÌNH DỮ LIỆU */
+        const TREE_ROWS = ["Y", "PH", "PHÙ", "PHÙN", "PHÙNG", "PHÙNG T", "PHÙNG TH", "PHÙNG THỊ", "PHÙNG THỊ H", "PHÙNG THỊ HẢ", "PHÙNG THỊ HẢI", "PHÙNG THỊ HẢI Y", "PHÙNG THỊ HẢI YẾ", "PHÙNG THỊ HẢI YẾN"];
+        const NEON_PALETTE = ['#38bdf8', '#22d3ee', '#34d399', '#a5f3fc', '#f8fafc', '#fde047'];
+        const TRUNK_PALETTE = ['#451a03', '#5c240a', '#712e0c', '#3b1506', '#6b2c0c'];
+        const LIGHT_COLORS = ['#fef08a', '#f87171', '#60a5fa', '#4ade80', '#f472b6', '#38bdf8', '#fb923c', '#c084fc'];
+        const WISH_MSG = "Giáng sinh vui vẻ nha bbi 🎄❤️ Chúc mi có một mùa Noel thật ấm áp, luôn vui vẻ và gặp thật nhiều điều tốt đẹp. Mong rằng mọi muộn phiền, mệt mỏi của năm cũ sẽ được gác lại phía sau, để mi có thể đón một năm mới thật nhiều niềm vui, may mắn và hạnh phúc. Cảm ơn bbi vì đã xuất hiện và trở thành một điều đặc biệt trong những ngày vừa qua. Mong rằng năm mới sẽ dịu dàng với mi hơn, mọi điều mi mong muốn đều sẽ dần trở thành hiện thực. Chúc bbi luôn bình an, mạnh khỏe và lúc nào cũng giữ được nụ cười trên môi. Hy vọng trong năm tới, chúng ta vẫn sẽ luôn ở bên, đồng hành cùng nhau qua thật nhiều niềm vui và cả những khó khăn nhé. Merry Christmas! ❤️";
+
+        /* BIẾN TOÀN CỤC & LOOP CHUNG (Tối ưu CPU/GPU) */
+        const snowCanvas = $('snowCanvas'), sCtx = snowCanvas.getContext('2d');
+        const treeCanvas = $('treeCanvas'), tCtx = treeCanvas.getContext('2d');
+        let vw = window.innerWidth, vh = window.innerHeight, frame = 0;
+        let snowflakes = [], treePts = [], trunkPts = [];
+        let isDissolving = false, treeOpacity = 1, starAlpha = 1;
+        let activeUpdaters = []; // Gom tất cả animation loop vào 1 nơi
+
+        function resizeCanvases() {
+            vw = window.innerWidth; vh = window.innerHeight;
+            snowCanvas.width = treeCanvas.width = vw;
+            snowCanvas.height = treeCanvas.height = vh;
+
+            // Tuyết rơi
+            const snowCount = Math.min(Math.floor(vw / 8), 160);
+            snowflakes = Array.from({ length: snowCount }, () => ({
+                x: Math.random() * vw, y: Math.random() * vh,
+                r: Math.random() * 2.8 + 0.8, vy: Math.random() * 1.1 + 0.45,
+                vx: (Math.random() - 0.5) * 0.4, alpha: Math.random() * 0.65 + 0.25,
+                swing: Math.random() * Math.PI * 2
+            }));
+
+            // Cây thông 1 (nếu chưa tan)
+            if (treeOpacity > 0.01) {
+                const cx = vw / 2, topY = vh * 0.14, tH = vh * 0.62, maxR = Math.min(vw * 0.24, 240);
+                treePts = Array.from({ length: 750 }, () => {
+                    const p = Math.pow(Math.random(), 0.72), a = Math.random() * Math.PI * 2, r = p * maxR, y = topY + p * tH;
+                    return {
+                        a, r, baseY: y, cx: cx + Math.cos(a) * r, cy: y,
+                        vx: (Math.random() - 0.5) * 1.4, vy: Math.random() * 1.2 + 0.4,
+                        size: Math.random() * 2.2 + 1.1,
+                        color: NEON_PALETTE[Math.floor(Math.random() * NEON_PALETTE.length)],
+                        phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.06 + 0.025
+                    };
                 });
+                const trunkTop = topY + tH - 6, trunkH = Math.max(80, vh * 0.95 - trunkTop), trunkW = Math.max(36, maxR * 0.16);
+                trunkPts = Array.from({ length: 720 }, () => ({
+                    cx: cx + (Math.random() - 0.5) * trunkW, cy: trunkTop + Math.random() * trunkH,
+                    vx: (Math.random() - 0.5) * 1.1, vy: Math.random() * 1.1 + 0.3,
+                    size: Math.random() * 3.0 + 1.8,
+                    color: TRUNK_PALETTE[Math.floor(Math.random() * TRUNK_PALETTE.length)],
+                    phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.04 + 0.02
+                }));
             }
         }
 
         function drawSnow() {
-            sCtx.clearRect(0, 0, sWidth, sHeight);
+            sCtx.clearRect(0, 0, vw, vh);
             for (const f of snowflakes) {
-                f.swing += 0.015;
-                f.y += f.vy;
-                f.x += f.vx + Math.sin(f.swing) * 0.3;
-                if (f.y > sHeight + 6) {
-                    f.y = -6;
-                    f.x = Math.random() * sWidth;
-                }
-                if (f.x > sWidth + 6) f.x = -6;
-                if (f.x < -6) f.x = sWidth + 6;
-
-                sCtx.beginPath();
-                sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                sCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-                sCtx.fill();
+                f.swing += 0.015; f.y += f.vy; f.x += f.vx + Math.sin(f.swing) * 0.3;
+                if (f.y > vh + 6) { f.y = -6; f.x = Math.random() * vw; }
+                if (f.x > vw + 6) f.x = -6; else if (f.x < -6) f.x = vw + 6;
+                sCtx.beginPath(); sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                sCtx.fillStyle = `rgba(255,255,255,${f.alpha})`; sCtx.fill();
             }
         }
 
-        /* =========================================================
-           2. CÂY THÔNG NOEL HẠT NEON & HÒA TAN VÀO TUYẾT
-           ========================================================= */
-        const treeCanvas = document.getElementById('treeCanvas');
-        const tCtx = treeCanvas.getContext('2d');
-        let tWidth = 0, tHeight = 0;
-        let treeParticles = [];
-        let trunkParticles = [];
-        let frameCount = 0;
-
-        let isDissolving = false;
-        let treeOpacity = 1;
-        let starAlpha = 1;
-        let revealTimer = null;
-
-        // 14 tầng cây thông hình bậc thang
-        const treeNameRows = [
-            "Y",                 // Đỉnh cây: trắng viền tím neon nằm trong ngôi sao
-            "PH",
-            "PHÙ",
-            "PHÙN",
-            "PHÙNG",
-            "PHÙNG T",
-            "PHÙNG TH",
-            "PHÙNG THỊ",
-            "PHÙNG THỊ H",
-            "PHÙNG THỊ HẢ",
-            "PHÙNG THỊ HẢI",
-            "PHÙNG THỊ HẢI Y",
-            "PHÙNG THỊ HẢI YẾ",
-            "PHÙNG THỊ HẢI YẾN"
-        ];
-
-        const neonPalette = ['#38bdf8', '#22d3ee', '#34d399', '#a5f3fc', '#f8fafc', '#fde047'];
-        const trunkPalette = ['#451a03', '#5c240a', '#712e0c', '#3b1506', '#6b2c0c'];
-
-        function resizeTree() {
-            tWidth = treeCanvas.width = window.innerWidth;
-            tHeight = treeCanvas.height = window.innerHeight;
-            initTreeParticles();
-        }
-
-        function initTreeParticles() {
-            const count = 750;
-            treeParticles = [];
-            trunkParticles = [];
-            const centerX = tWidth / 2;
-            const topY = tHeight * 0.14;
-            const treeHeight = tHeight * 0.62;
-            const maxRadius = Math.min(tWidth * 0.24, 240);
-
-            for (let i = 0; i < count; i++) {
-                const progress = Math.pow(Math.random(), 0.72);
-                const y = topY + progress * treeHeight;
-                const radiusAtY = progress * maxRadius;
-                const angle = Math.random() * Math.PI * 2;
-                const x = centerX + Math.cos(angle) * radiusAtY;
-
-                treeParticles.push({
-                    angle,
-                    progress,
-                    radiusAtY,
-                    baseY: y,
-                    curX: x,
-                    curY: y,
-                    vx: (Math.random() - 0.5) * 1.4,
-                    vy: Math.random() * 1.2 + 0.4,
-                    size: Math.random() * 2.2 + 1.1,
-                    color: neonPalette[Math.floor(Math.random() * neonPalette.length)],
-                    twinklePhase: Math.random() * Math.PI * 2,
-                    twinkleSpeed: Math.random() * 0.06 + 0.025
-                });
-            }
-            // Tạo gốc cây bằng các hạt tuyết màu nâu kéo dài chạm tới đồi tuyết phía dưới
-            const trunkCount = 720;
-            const trunkTopY = topY + treeHeight - 6;
-            const trunkBottomY = tHeight * 0.95; // Chạm sát mặt đồi tuyết
-            const trunkHeight = Math.max(80, trunkBottomY - trunkTopY);
-            const trunkWidth = Math.max(36, maxRadius * 0.16);
-
-            for (let i = 0; i < trunkCount; i++) {
-                const x = centerX + (Math.random() - 0.5) * trunkWidth;
-                const y = trunkTopY + Math.random() * trunkHeight;
-
-                trunkParticles.push({
-                    curX: x,
-                    curY: y,
-                    vx: (Math.random() - 0.5) * 1.1,
-                    vy: Math.random() * 1.1 + 0.3,
-                    size: Math.random() * 3.0 + 1.8,
-                    color: trunkPalette[Math.floor(Math.random() * trunkPalette.length)],
-                    twinklePhase: Math.random() * Math.PI * 2,
-                    twinkleSpeed: Math.random() * 0.04 + 0.02
-                });
-            }
-        }
-
-        // Vẽ ngôi sao sáng trên đỉnh cây thông
-        function drawGlowingStar(cx, cy, spikes, outerRadius, innerRadius, alpha) {
+        function drawStar(cx, cy, outer, inner, alpha) {
             if (alpha <= 0.01) return;
-            let rot = Math.PI / 2 * 3;
-            const step = Math.PI / spikes;
-
-            tCtx.save();
-            tCtx.globalAlpha = alpha;
-            tCtx.beginPath();
-            tCtx.moveTo(cx, cy - outerRadius);
-            for (let i = 0; i < spikes; i++) {
-                tCtx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
-                rot += step;
-                tCtx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
-                rot += step;
+            let rot = Math.PI * 1.5, step = Math.PI / 5;
+            tCtx.save(); tCtx.globalAlpha = alpha; tCtx.beginPath(); tCtx.moveTo(cx, cy - outer);
+            for (let i = 0; i < 5; i++) {
+                tCtx.lineTo(cx + Math.cos(rot) * outer, cy + Math.sin(rot) * outer); rot += step;
+                tCtx.lineTo(cx + Math.cos(rot) * inner, cy + Math.sin(rot) * inner); rot += step;
             }
-            tCtx.lineTo(cx, cy - outerRadius);
-            tCtx.closePath();
-            tCtx.fillStyle = '#fef08a';
-            tCtx.shadowColor = '#facc15';
-            tCtx.shadowBlur = 24;
-            tCtx.fill();
+            tCtx.closePath(); tCtx.fillStyle = '#fef08a'; tCtx.shadowColor = '#facc15'; tCtx.shadowBlur = 24; tCtx.fill();
             tCtx.restore();
         }
 
         function drawTree() {
-            tCtx.clearRect(0, 0, tWidth, tHeight);
-            if (treeOpacity <= 0.005) return;
+            if (treeOpacity <= 0.005) { tCtx.clearRect(0, 0, vw, vh); return; }
+            tCtx.clearRect(0, 0, vw, vh);
+            const cx = vw / 2, topY = vh * 0.14;
+            if (isDissolving) { treeOpacity = Math.max(0, treeOpacity - 0.015); starAlpha = Math.max(0, starAlpha - 0.025); }
 
-            const centerX = tWidth / 2;
-            const topY = tHeight * 0.14;
-
-            if (isDissolving) {
-                treeOpacity = Math.max(0, treeOpacity - 0.015);
-                starAlpha = Math.max(0, starAlpha - 0.025);
-            }
-
-            for (let i = 0; i < treeParticles.length; i++) {
-                const pt = treeParticles[i];
+            for (const p of treePts) {
+                tCtx.beginPath();
                 if (!isDissolving) {
-                    pt.angle += 0.008;
-                    const depth = Math.sin(pt.angle);
-                    pt.curX = centerX + Math.cos(pt.angle) * pt.radiusAtY;
-                    pt.curY = pt.baseY + depth * 12;
-
-                    const twinkle = 0.55 + 0.45 * Math.sin(pt.twinklePhase + frameCount * pt.twinkleSpeed);
-                    const scale = 0.75 + (depth + 1) * 0.25;
-
-                    tCtx.beginPath();
-                    tCtx.arc(pt.curX, pt.curY, pt.size * scale, 0, Math.PI * 2);
-                    tCtx.fillStyle = pt.color;
-                    tCtx.globalAlpha = twinkle * (0.5 + (depth + 1) * 0.25);
-                    tCtx.fill();
+                    p.a += 0.008; const d = Math.sin(p.a);
+                    p.cx = cx + Math.cos(p.a) * p.r; p.cy = p.baseY + d * 12;
+                    tCtx.arc(p.cx, p.cy, p.size * (0.75 + (d + 1) * 0.25), 0, Math.PI * 2);
+                    tCtx.fillStyle = p.color;
+                    tCtx.globalAlpha = (0.55 + 0.45 * Math.sin(p.phase + frame * p.speed)) * (0.5 + (d + 1) * 0.25);
                 } else {
-                    // Hòa tan nhẹ nhàng vào tuyết rơi
-                    pt.curX += pt.vx;
-                    pt.curY += pt.vy;
-
-                    tCtx.beginPath();
-                    tCtx.arc(pt.curX, pt.curY, pt.size * 0.9, 0, Math.PI * 2);
-                    tCtx.fillStyle = '#e0f2fe';
-                    tCtx.globalAlpha = treeOpacity * 0.85;
-                    tCtx.fill();
+                    p.cx += p.vx; p.cy += p.vy;
+                    tCtx.arc(p.cx, p.cy, p.size * 0.9, 0, Math.PI * 2);
+                    tCtx.fillStyle = '#e0f2fe'; tCtx.globalAlpha = treeOpacity * 0.85;
                 }
+                tCtx.fill();
             }
-
-            // Vẽ gốc cây bằng hạt tuyết màu nâu
-            for (let i = 0; i < trunkParticles.length; i++) {
-                const pt = trunkParticles[i];
+            for (const p of trunkPts) {
+                tCtx.beginPath();
                 if (!isDissolving) {
-                    const twinkle = 0.72 + 0.28 * Math.sin(pt.twinklePhase + frameCount * pt.twinkleSpeed);
-                    tCtx.beginPath();
-                    tCtx.arc(pt.curX, pt.curY, pt.size, 0, Math.PI * 2);
-                    tCtx.fillStyle = pt.color;
-                    tCtx.globalAlpha = twinkle * 0.95;
-                    tCtx.fill();
+                    tCtx.arc(p.cx, p.cy, p.size, 0, Math.PI * 2);
+                    tCtx.fillStyle = p.color;
+                    tCtx.globalAlpha = (0.72 + 0.28 * Math.sin(p.phase + frame * p.speed)) * 0.95;
                 } else {
-                    pt.curX += pt.vx;
-                    pt.curY += pt.vy;
-
-                    tCtx.beginPath();
-                    tCtx.arc(pt.curX, pt.curY, pt.size * 0.9, 0, Math.PI * 2);
-                    tCtx.fillStyle = pt.color;
-                    tCtx.globalAlpha = treeOpacity * 0.85;
-                    tCtx.fill();
+                    p.cx += p.vx; p.cy += p.vy;
+                    tCtx.arc(p.cx, p.cy, p.size * 0.9, 0, Math.PI * 2);
+                    tCtx.fillStyle = p.color; tCtx.globalAlpha = treeOpacity * 0.85;
                 }
+                tCtx.fill();
             }
             tCtx.globalAlpha = 1;
-
-            drawGlowingStar(centerX, topY - 12, 5, 22, 10, starAlpha);
+            drawStar(cx, topY - 12, 22, 10, starAlpha);
         }
 
-        // Tạo cây thông 14 tầng bằng chữ dễ thương
+        function masterLoop() {
+            frame++;
+            drawSnow();
+            drawTree();
+            for (const fn of activeUpdaters) fn(frame);
+            requestAnimationFrame(masterLoop);
+        }
+
+        /* TRANG 2: CÂY THÔNG CHỮ, RUY BĂNG, MINI K & NGƯỜI NHỆN */
+        let revealTimer = null, spiderStarted = false, miniKStarted = false;
+
         function buildCuteTree() {
-            const container = document.getElementById('cuteTreeContainer');
+            const container = $('cuteTreeContainer');
             container.innerHTML = '';
 
-            treeNameRows.forEach((row, index) => {
-                if (index === 0) {
-                    const starWrap = document.createElement('div');
-                    starWrap.className = 'star-peak-wrapper cute-tree-item';
-                    starWrap.innerHTML = `
-                        <svg class="star-peak-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                            <polygon points="50,4 63,34 96,36 71,58 79,90 50,73 21,90 29,58 4,36 37,34"
-                                fill="#fde047" stroke="#c084fc" stroke-width="3" stroke-linejoin="round"/>
-                        </svg>
-                        <span class="cute-tree-text cute-tree-peak show relative z-10 text-4xl sm:text-5xl leading-none pt-1">${row}</span>
-                    `;
-                    container.appendChild(starWrap);
+            TREE_ROWS.forEach((row, idx) => {
+                if (idx === 0) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'star-peak-wrapper cute-tree-item';
+                    wrap.innerHTML = `<svg class="star-peak-svg" viewBox="0 0 100 100"><polygon points="50,4 63,34 96,36 71,58 79,90 50,73 21,90 29,58 4,36 37,34" fill="#fde047" stroke="#c084fc" stroke-width="3" stroke-linejoin="round"/></svg><span class="cute-tree-text cute-tree-peak show relative z-10 text-4xl sm:text-5xl leading-none pt-1">${row}</span>`;
+                    container.appendChild(wrap);
                 } else {
-                    const line = document.createElement('div');
-                    line.textContent = row;
-                    line.className = 'cute-tree-text cute-tree-item text-base sm:text-lg md:text-2xl';
-                    container.appendChild(line);
+                    const div = document.createElement('div');
+                    div.textContent = row;
+                    div.className = 'cute-tree-text cute-tree-item text-base sm:text-lg md:text-2xl';
+                    container.appendChild(div);
                 }
             });
 
-            // Thêm gốc cây bằng hạt tuyết màu nâu kéo dài chạm xuống đồi tuyết ở Trang 2
             const trunkWrap = document.createElement('div');
             trunkWrap.className = 'cute-tree-trunk cute-tree-item';
             const trunkCanvas = document.createElement('canvas');
             trunkCanvas.className = 'cute-trunk-canvas';
-            trunkCanvas.width = 78;
-            trunkCanvas.height = Math.max(73, Math.floor(window.innerHeight * 0.11) + 28);
-            trunkWrap.appendChild(trunkCanvas);
-            container.appendChild(trunkWrap);
+            trunkCanvas.width = 78; trunkCanvas.height = Math.max(73, Math.floor(vh * 0.11) + 28);
+            trunkWrap.appendChild(trunkCanvas); container.appendChild(trunkWrap);
 
-            // Tạo canvas dây ruy băng xoắn ốc + đèn li ti nhiều màu quấn quanh phần tán cây (không chạm gốc)
             const ribbonCanvas = document.createElement('canvas');
             ribbonCanvas.className = 'cute-ribbon-canvas';
             container.appendChild(ribbonCanvas);
 
-            // Lấy danh sách sau khi đã thêm cả gốc cây để setInterval hiện lần lượt cả gốc cây
-            const lines = container.querySelectorAll('.cute-tree-item');
+            const items = container.querySelectorAll('.cute-tree-item');
             container.classList.remove('move-left');
-            let idx = 0;
             if (revealTimer) clearInterval(revealTimer);
+
+            let idx = 0;
             revealTimer = setInterval(() => {
-                if (idx < lines.length) {
-                    lines[idx].classList.add('show');
-                    idx++;
-                } else {
+                if (idx < items.length) { items[idx++].classList.add('show'); }
+                else {
                     clearInterval(revealTimer);
-                    // Tính kích thước thật của phần tán cây để quấn ruy băng chuẩn xác từ dưới lên (chừa gốc cây)
-                    const textLines = container.querySelectorAll('.cute-tree-text');
-                    const firstLine = textLines[1] || textLines[0];
-                    const lastLine = textLines[textLines.length - 1];
-                    const trunkHeight = trunkWrap.offsetHeight || 100;
-                    const canopyTop = firstLine ? firstLine.offsetTop : 110;
-                    const canopyBottom = lastLine ? (lastLine.offsetTop + lastLine.offsetHeight) : (container.offsetHeight - trunkHeight);
-                    const canopyHeight = Math.max(120, canopyBottom - canopyTop);
-                    const canopyMaxW = lastLine ? Math.max(lastLine.offsetWidth * 1.28, 220) : 340;
+                    setupRibbon(container, trunkWrap, ribbonCanvas);
 
-                    ribbonCanvas.width = Math.ceil(canopyMaxW + 60);
-                    ribbonCanvas.height = Math.ceil(canopyHeight + 24);
-                    ribbonCanvas.style.top = `${canopyTop - 10}px`;
-                    ribbonCanvas.style.width = `${ribbonCanvas.width}px`;
-                    ribbonCanvas.style.height = `${ribbonCanvas.height}px`;
-                    ribbonCanvas.classList.add('show');
-
-                    // Vẽ và tạo hiệu ứng chạy ánh sáng + đèn li ti nhiều màu trên dây ruy băng xoắn ốc
-                    const rCtx = ribbonCanvas.getContext('2d');
-                    const lightColors = ['#fef08a', '#f87171', '#60a5fa', '#4ade80', '#f472b6', '#38bdf8', '#fb923c', '#c084fc'];
-                    const turns = 3.5; // Số vòng xoắn từ dưới lên
-                    const bulbCount = 68;
-                    const bulbs = [];
-                    for (let b = 0; b < bulbCount; b++) {
-                        bulbs.push({
-                            t: b / (bulbCount - 1),
-                            color: lightColors[b % lightColors.length],
-                            phase: Math.random() * Math.PI * 2,
-                            speed: 0.06 + Math.random() * 0.06,
-                            size: 3.1 + Math.random() * 1.5
-                        });
-                    }
-                    let ribbonFrame = 0;
-                    function animateRibbon() {
-                        if (!document.body.contains(ribbonCanvas)) return;
-                        ribbonFrame++;
-                        rCtx.clearRect(0, 0, ribbonCanvas.width, ribbonCanvas.height);
-
-                        const cx = ribbonCanvas.width / 2;
-                        const padTop = 10;
-                        const usableH = ribbonCanvas.height - 24;
-                        const maxHalfW = (canopyMaxW / 2) * 0.96;
-                        const minHalfW = maxHalfW * 0.14;
-
-                        // Helper tính tọa độ xoắn ốc tại tiến độ t (0 = dưới đáy tán cây, 1 = gần đỉnh cây)
-                        const getSpiralPoint = (t) => {
-                            const y = padTop + usableH * (1 - t);
-                            const halfW = maxHalfW * (1 - t) + minHalfW * t;
-                            const angle = t * turns * Math.PI * 2;
-                            return {
-                                x: cx + Math.sin(angle) * halfW,
-                                y: y + Math.cos(angle) * 6.5,
-                                front: Math.cos(angle) >= 0 // Phần mặt trước cây sáng rõ hơn
-                            };
-                        };
-
-                        // Vẽ dải ruy băng màu vàng phát sáng dịu lượn xoắn ốc từ dưới lên
-                        rCtx.save();
-                        rCtx.lineCap = 'round';
-                        rCtx.lineJoin = 'round';
-                        for (let s = 0; s < 140; s++) {
-                            const t0 = s / 140;
-                            const t1 = (s + 1) / 140;
-                            const p0 = getSpiralPoint(t0);
-                            const p1 = getSpiralPoint(t1);
-
-                            // Quầng phát sáng vàng nhẹ bao quanh dây ruy băng
-                            if (p0.front) {
-                                rCtx.beginPath();
-                                rCtx.moveTo(p0.x, p0.y);
-                                rCtx.lineTo(p1.x, p1.y);
-                                rCtx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
-                                rCtx.lineWidth = 10;
-                                rCtx.stroke();
-                            }
-
-                            rCtx.beginPath();
-                            rCtx.moveTo(p0.x, p0.y);
-                            rCtx.lineTo(p1.x, p1.y);
-                            rCtx.strokeStyle = p0.front ? 'rgba(253, 224, 71, 0.72)' : 'rgba(202, 138, 4, 0.26)';
-                            rCtx.lineWidth = p0.front ? 5.2 : 3.6;
-                            rCtx.stroke();
-                        }
-                        rCtx.restore();
-
-                        // Vẽ các bóng đèn li ti nhiều màu sáng rực hơn hẳn dây ruy băng
-                        for (const bulb of bulbs) {
-                            const p = getSpiralPoint(bulb.t);
-                            const twinkle = 0.55 + 0.45 * Math.sin(bulb.phase + ribbonFrame * bulb.speed);
-                            const alpha = p.front ? (0.85 + 0.15 * twinkle) : (0.28 + 0.25 * twinkle);
-                            const r = bulb.size * (0.9 + 0.35 * twinkle);
-
-                            // Quầng sáng lớn rực rỡ xung quanh bóng đèn
-                            rCtx.beginPath();
-                            rCtx.arc(p.x, p.y, r * 3.1, 0, Math.PI * 2);
-                            rCtx.fillStyle = bulb.color;
-                            rCtx.globalAlpha = alpha * 0.42;
-                            rCtx.fill();
-
-                            // Viền màu bóng đèn đậm rõ
-                            rCtx.beginPath();
-                            rCtx.arc(p.x, p.y, r * 1.15, 0, Math.PI * 2);
-                            rCtx.fillStyle = bulb.color;
-                            rCtx.globalAlpha = alpha;
-                            rCtx.fill();
-
-                            // Nhân trắng sáng chói bên trong bóng đèn
-                            rCtx.beginPath();
-                            rCtx.arc(p.x, p.y, r * 0.62, 0, Math.PI * 2);
-                            rCtx.fillStyle = '#ffffff';
-                            rCtx.globalAlpha = alpha;
-                            rCtx.fill();
-                        }
-                        rCtx.globalAlpha = 1;
-                        requestAnimationFrame(animateRibbon);
-                    }
-                    animateRibbon();
-
-                    // Khi hiện xong toàn bộ cây và gốc cây, đợi 0.9s rồi thu nhỏ và trượt sang góc trái
                     setTimeout(() => {
                         container.classList.add('move-left');
-                        // Cho chú Stickman Người Nhện bắt đầu bắn tơ đu dây qua lại ở đằng sau góc trên cùng
                         startSpiderManSwing();
-                        // Sau khi cây thông bắt đầu trượt sang trái, Stickman K chạy từ góc trái ra
-                        const stickman = document.getElementById('stickmanK');
+                        const stickman = $('stickmanK');
                         if (stickman) {
                             stickman.classList.remove('is-sitting');
                             setTimeout(() => {
                                 stickman.classList.add('is-running', 'running-in');
-                                // Dừng nhịp chạy khi đã tới vị trí đứng cạnh cây thông, đứng thẳng & vẫy tay chào
                                 setTimeout(() => {
-                                    stickman.classList.remove('is-running');
-                                    stickman.classList.add('is-waving');
-                                    // Bắt đầu hiện từng chữ cái lời chúc vàng neon lấp lánh
-                                    startNeonWishTyping();
-                                    // Thả đàn Stickman K mini chạy lòng vòng trên đồi tuyết
+                                    stickman.classList.remove('is-running'); stickman.classList.add('is-waving');
                                     spawnMiniKs();
-
-                                    // Chào xong 1.5s thì khung nhạc rơi từ trên xuống và K lớn chuyển sang tư thế nâng run tay run chân mãi mãi
                                     setTimeout(() => {
-                                        const miniPlayer = document.getElementById('miniMusicPlayer');
-                                        if (miniPlayer) miniPlayer.classList.add('show');
-                                        setTimeout(() => {
-                                            stickman.classList.remove('is-waving');
-                                            stickman.classList.add('is-holding');
-                                        }, 520);
+                                        $('miniMusicPlayer')?.classList.add('show');
+                                        $('spiderHintBadge')?.classList.add('show');
+                                        $('commentBtn')?.classList.add('show');
+                                        setTimeout(() => { stickman.classList.remove('is-waving'); stickman.classList.add('is-holding'); }, 520);
                                     }, 1500);
                                 }, 2800);
                             }, 600);
@@ -1369,500 +769,372 @@
                 }
             }, 240);
 
-            // Vẽ và tạo hiệu ứng lấp lánh cho gốc cây hạt tuyết nâu (giống gốc cây số 1)
+            // Hạt gốc cây Trang 2 (chạy chung masterLoop)
             const cCtx = trunkCanvas.getContext('2d');
-            const cuteTrunkDots = [];
-            for (let i = 0; i < 650; i++) {
-                cuteTrunkDots.push({
-                    x: 4 + Math.random() * (trunkCanvas.width - 8),
-                    y: Math.random() * trunkCanvas.height,
-                    size: Math.random() * 3.0 + 1.8,
-                    color: trunkPalette[Math.floor(Math.random() * trunkPalette.length)],
-                    phase: Math.random() * Math.PI * 2,
-                    speed: Math.random() * 0.04 + 0.02
-                });
-            }
-            let trunkFrame = 0;
-            function animateCuteTrunk() {
-                if (!document.body.contains(trunkCanvas)) return;
-                trunkFrame++;
+            const dots = Array.from({ length: 650 }, () => ({
+                x: 4 + Math.random() * (trunkCanvas.width - 8), y: Math.random() * trunkCanvas.height,
+                size: Math.random() * 3 + 1.8, color: TRUNK_PALETTE[Math.floor(Math.random() * TRUNK_PALETTE.length)],
+                phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.04 + 0.02
+            }));
+            activeUpdaters.push((f) => {
                 cCtx.clearRect(0, 0, trunkCanvas.width, trunkCanvas.height);
-                for (const dot of cuteTrunkDots) {
-                    const twinkle = 0.72 + 0.28 * Math.sin(dot.phase + trunkFrame * dot.speed);
-                    cCtx.beginPath();
-                    cCtx.arc(dot.x, dot.y, dot.size, 0, Math.PI * 2);
-                    cCtx.fillStyle = dot.color;
-                    cCtx.globalAlpha = twinkle * 0.95;
-                    cCtx.fill();
+                for (const d of dots) {
+                    cCtx.beginPath(); cCtx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+                    cCtx.fillStyle = d.color; cCtx.globalAlpha = (0.72 + 0.28 * Math.sin(d.phase + f * d.speed)) * 0.95; cCtx.fill();
                 }
                 cCtx.globalAlpha = 1;
-                requestAnimationFrame(animateCuteTrunk);
-            }
-            animateCuteTrunk();
+            });
         }
 
-        function animate() {
-            frameCount++;
-            drawSnow();
-            drawTree();
-            requestAnimationFrame(animate);
-        }
+        function setupRibbon(container, trunkWrap, canvas) {
+            const lines = container.querySelectorAll('.cute-tree-text');
+            const first = lines[1] || lines[0], last = lines[lines.length - 1];
+            const top = first ? first.offsetTop : 110;
+            const bottom = last ? (last.offsetTop + last.offsetHeight) : (container.offsetHeight - trunkWrap.offsetHeight);
+            const h = Math.max(120, bottom - top), maxW = last ? Math.max(last.offsetWidth * 1.28, 220) : 340;
 
-        /* =========================================================
-           2.4. ĐÀN STICKMAN CHỮ K MINI CHẠY LÒNG VÒNG TRÊN ĐỒI TUYẾT
-           ========================================================= */
-        let miniKAnimationStarted = false;
-        let miniKAgents = [];
+            canvas.width = Math.ceil(maxW + 60); canvas.height = Math.ceil(h + 24);
+            canvas.style.top = `${top - 10}px`; canvas.style.width = `${canvas.width}px`; canvas.style.height = `${canvas.height}px`;
+            canvas.classList.add('show');
 
-        function createMiniKSVG(type, giftColor = '#ef4444', ribbonColor = '#facc15') {
-            const santaHat = type === 'santa' ? `
-                <g transform="translate(0, -1)">
-                    <path d="M29,12 C34,-12 58,-15 73,-4 C68,2 62,1 57,8 Z" fill="#ef4444"/>
-                    <path d="M62,-8 Q74,-5 76,6" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
-                    <circle cx="77" cy="7" r="5" fill="#ffffff"/>
-                    <rect x="27" y="8" width="46" height="8" rx="4" fill="#ffffff"/>
-                </g>
-            ` : '';
+            const rCtx = canvas.getContext('2d'), turns = 3.5;
+            const bulbs = Array.from({ length: 68 }, (_, b) => ({
+                t: b / 67, color: LIGHT_COLORS[b % LIGHT_COLORS.length],
+                phase: Math.random() * Math.PI * 2, speed: 0.06 + Math.random() * 0.06, size: 3.1 + Math.random() * 1.5
+            }));
 
-            const santaBeard = type === 'santa' ? `
-                <path d="M31,32 C30,48 40,56 50,56 C60,56 70,48 69,32 C64,38 56,37 50,41 C44,37 36,38 31,32 Z" fill="#ffffff"/>
-            ` : '';
+            const getPt = (t) => {
+                const cx = canvas.width / 2, usableH = canvas.height - 24;
+                const maxHW = (maxW / 2) * 0.96, minHW = maxHW * 0.14;
+                const hw = maxHW * (1 - t) + minHW * t, ang = t * turns * Math.PI * 2;
+                return { x: cx + Math.sin(ang) * hw, y: 10 + usableH * (1 - t) + Math.cos(ang) * 6.5, front: Math.cos(ang) >= 0 };
+            };
 
-            const armsAndProps = type === 'gift' ? `
-                <!-- 2 tay đưa ra trước ôm hộp quà -->
-                <line x1="50" y1="54" x2="74" y2="62" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                <line x1="50" y1="58" x2="74" y2="68" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                <g transform="translate(66, 48)">
-                    <rect x="0" y="4" width="26" height="22" rx="3" fill="${giftColor}" stroke="#ffffff" stroke-width="1.5"/>
-                    <rect x="11" y="4" width="4" height="22" fill="${ribbonColor}"/>
-                    <rect x="0" y="13" width="26" height="4" fill="${ribbonColor}"/>
-                    <path d="M13,4 C6,-5 2,0 8,4 Z" fill="${ribbonColor}"/>
-                    <path d="M13,4 C20,-5 24,0 18,4 Z" fill="${ribbonColor}"/>
-                </g>
-            ` : type === 'cheer' ? `
-                <!-- Giơ 2 tay lên trời vui mừng -->
-                <line x1="50" y1="54" x2="26" y2="24" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                <line x1="50" y1="54" x2="74" y2="24" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-            ` : `
-                <!-- Ông già Noel mini vung tay nhẹ -->
-                <line x1="50" y1="56" x2="28" y2="70" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                <line x1="50" y1="56" x2="74" y2="46" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-            `;
-
-            return `
-                <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
-                    <g class="mini-k-body">
-                        <g class="limb-leg-back">
-                            <line x1="50" y1="82" x2="50" y2="104" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
-                            <g class="shin-back">
-                                <line x1="50" y1="104" x2="50" y2="128" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                            </g>
-                        </g>
-                        <line x1="50" y1="44" x2="50" y2="82" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
-                        <circle cx="50" cy="24" r="21" fill="none" stroke="#ffffff" stroke-width="5.5"/>
-                        ${santaBeard}
-                        <line x1="41" y1="10" x2="41" y2="38" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                        <line x1="41" y1="24" x2="62" y2="10" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                        <line x1="41" y1="24" x2="63" y2="38" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-                        ${santaHat}
-                        <g class="limb-leg-front">
-                            <line x1="50" y1="82" x2="50" y2="104" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
-                            <g class="shin-front">
-                                <line x1="50" y1="104" x2="50" y2="128" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                            </g>
-                        </g>
-                        ${armsAndProps}
-                    </g>
-                </svg>
-            `;
+            activeUpdaters.push((f) => {
+                rCtx.clearRect(0, 0, canvas.width, canvas.height);
+                rCtx.save(); rCtx.lineCap = 'round'; rCtx.lineJoin = 'round';
+                for (let s = 0; s < 140; s++) {
+                    const p0 = getPt(s / 140), p1 = getPt((s + 1) / 140);
+                    if (p0.front) {
+                        rCtx.beginPath(); rCtx.moveTo(p0.x, p0.y); rCtx.lineTo(p1.x, p1.y);
+                        rCtx.strokeStyle = 'rgba(250,204,21,0.28)'; rCtx.lineWidth = 10; rCtx.stroke();
+                    }
+                    rCtx.beginPath(); rCtx.moveTo(p0.x, p0.y); rCtx.lineTo(p1.x, p1.y);
+                    rCtx.strokeStyle = p0.front ? 'rgba(253,224,71,0.72)' : 'rgba(202,138,4,0.26)';
+                    rCtx.lineWidth = p0.front ? 5.2 : 3.6; rCtx.stroke();
+                }
+                rCtx.restore();
+                for (const b of bulbs) {
+                    const p = getPt(b.t), tw = 0.55 + 0.45 * Math.sin(b.phase + f * b.speed);
+                    const a = p.front ? (0.85 + 0.15 * tw) : (0.28 + 0.25 * tw), r = b.size * (0.9 + 0.35 * tw);
+                    rCtx.beginPath(); rCtx.arc(p.x, p.y, r * 3.1, 0, Math.PI * 2); rCtx.fillStyle = b.color; rCtx.globalAlpha = a * 0.42; rCtx.fill();
+                    rCtx.beginPath(); rCtx.arc(p.x, p.y, r * 1.15, 0, Math.PI * 2); rCtx.fillStyle = b.color; rCtx.globalAlpha = a; rCtx.fill();
+                    rCtx.beginPath(); rCtx.arc(p.x, p.y, r * 0.62, 0, Math.PI * 2); rCtx.fillStyle = '#fff'; rCtx.globalAlpha = a; rCtx.fill();
+                }
+                rCtx.globalAlpha = 1;
+            });
         }
 
         function spawnMiniKs() {
-            const layer = document.getElementById('miniKLayer');
-            if (!layer || miniKAnimationStarted) return;
-            miniKAnimationStarted = true;
-            layer.classList.add('show');
-
-            const configs = [
-                { type: 'gift', giftColor: '#ef4444', ribbonColor: '#facc15', x: 0.10, dir: 1,  speed: 2.85, bottom: 3.0, jumpPhase: 0.0, jumpSpeed: 0.09, jumpHeight: 28 },
-                { type: 'gift', giftColor: '#22c55e', ribbonColor: '#ef4444', x: 0.78, dir: -1, speed: 2.65, bottom: 3.8, jumpPhase: 1.4, jumpSpeed: 0.08, jumpHeight: 24 },
-                { type: 'santa', x: 0.42, dir: 1,  speed: 2.35, bottom: 2.6, jumpPhase: 2.6, jumpSpeed: 0.075, jumpHeight: 22 },
-                { type: 'cheer', x: 0.24, dir: -1, speed: 3.35, bottom: 3.5, jumpPhase: 0.8, jumpSpeed: 0.11, jumpHeight: 34 },
-                { type: 'cheer', x: 0.62, dir: 1,  speed: 3.65, bottom: 2.8, jumpPhase: 3.5, jumpSpeed: 0.12, jumpHeight: 38 },
-                { type: 'cheer', x: 0.88, dir: -1, speed: 3.10, bottom: 4.1, jumpPhase: 2.1, jumpSpeed: 0.10, jumpHeight: 32 }
+            if (miniKStarted) return; miniKStarted = true;
+            const layer = $('miniKLayer'); layer.classList.add('show');
+            const cfgs = [
+                { type: 'gift', gc: '#ef4444', rc: '#facc15', x: 0.10, dir: 1, spd: 2.85, bot: 3.0, jp: 0.0, js: 0.09, jh: 28 },
+                { type: 'gift', gc: '#22c55e', rc: '#ef4444', x: 0.78, dir: -1, spd: 2.65, bot: 3.8, jp: 1.4, js: 0.08, jh: 24 },
+                { type: 'santa', x: 0.42, dir: 1, spd: 2.35, bot: 2.6, jp: 2.6, js: 0.075, jh: 22 },
+                { type: 'cheer', x: 0.24, dir: -1, spd: 3.35, bot: 3.5, jp: 0.8, js: 0.11, jh: 34 },
+                { type: 'cheer', x: 0.62, dir: 1, spd: 3.65, bot: 2.8, jp: 3.5, js: 0.12, jh: 38 },
+                { type: 'cheer', x: 0.88, dir: -1, spd: 3.10, bot: 4.1, jp: 2.1, js: 0.10, jh: 32 }
             ];
-
-            miniKAgents = configs.map(cfg => {
+            const agents = cfgs.map(c => {
                 const el = document.createElement('div');
-                el.className = 'mini-k';
-                el.style.bottom = `${cfg.bottom}vh`;
-                el.innerHTML = createMiniKSVG(cfg.type, cfg.giftColor, cfg.ribbonColor);
+                el.className = 'mini-k'; el.style.bottom = `${c.bot}vh`;
+                const hat = c.type === 'santa' ? `<g transform="translate(0,-1)"><path d="M29,12 C34,-12 58,-15 73,-4 C68,2 62,1 57,8 Z" fill="#ef4444"/><path d="M62,-8 Q74,-5 76,6" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="7" r="5" fill="#fff"/><rect x="27" y="8" width="46" height="8" rx="4" fill="#fff"/></g>` : '';
+                const beard = c.type === 'santa' ? `<path d="M31,32 C30,48 40,56 50,56 C60,56 70,48 69,32 C64,38 56,37 50,41 C44,37 36,38 31,32 Z" fill="#fff"/>` : '';
+                const arms = c.type === 'gift' ? `<line x1="50" y1="54" x2="74" y2="62" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="58" x2="74" y2="68" stroke="#fff" stroke-width="6" stroke-linecap="round"/><g transform="translate(66,48)"><rect x="0" y="4" width="26" height="22" rx="3" fill="${c.gc}" stroke="#fff" stroke-width="1.5"/><rect x="11" y="4" width="4" height="22" fill="${c.rc}"/><rect x="0" y="13" width="26" height="4" fill="${c.rc}"/><path d="M13,4 C6,-5 2,0 8,4 Z" fill="${c.rc}"/><path d="M13,4 C20,-5 24,0 18,4 Z" fill="${c.rc}"/></g>`
+                    : c.type === 'cheer' ? `<line x1="50" y1="54" x2="26" y2="24" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="54" x2="74" y2="24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`
+                    : `<line x1="50" y1="56" x2="28" y2="70" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="56" x2="74" y2="46" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+                el.innerHTML = `<svg viewBox="0 0 100 140"><g class="mini-k-body"><g class="limb-leg-back"><line x1="50" y1="82" x2="50" y2="104" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><g class="shin-back"><line x1="50" y1="104" x2="50" y2="128" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g></g><line x1="50" y1="44" x2="50" y2="82" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="24" r="21" fill="none" stroke="#fff" stroke-width="5.5"/>${beard}<line x1="41" y1="10" x2="41" y2="38" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><line x1="41" y1="24" x2="62" y2="10" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><line x1="41" y1="24" x2="63" y2="38" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>${hat}<g class="limb-leg-front"><line x1="50" y1="82" x2="50" y2="104" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><g class="shin-front"><line x1="50" y1="104" x2="50" y2="128" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g></g>${arms}</g></svg>`;
                 layer.appendChild(el);
-                return {
-                    el,
-                    x: cfg.x * window.innerWidth,
-                    dir: cfg.dir,
-                    speed: cfg.speed,
-                    jumpPhase: cfg.jumpPhase,
-                    jumpSpeed: cfg.jumpSpeed,
-                    jumpHeight: cfg.jumpHeight
-                };
+                return { el, x: c.x * vw, dir: c.dir, spd: c.spd, jp: c.jp, js: c.js, jh: c.jh };
             });
 
-            function updateMiniKs() {
-                const maxX = window.innerWidth - 52;
-                for (const agent of miniKAgents) {
-                    agent.x += agent.dir * agent.speed;
-                    if (agent.x <= 8) {
-                        agent.x = 8;
-                        agent.dir = 1;
-                    } else if (agent.x >= maxX) {
-                        agent.x = maxX;
-                        agent.dir = -1;
-                    }
-                    // Hiệu ứng nhảy lên xuống nhịp nhàng theo hàm |sin|
-                    agent.jumpPhase += agent.jumpSpeed;
-                    const jumpY = -Math.abs(Math.sin(agent.jumpPhase)) * agent.jumpHeight;
-                    agent.el.style.transform = `translate(${agent.x}px, ${jumpY}px) scaleX(${agent.dir})`;
+            activeUpdaters.push(() => {
+                const maxX = vw - 52;
+                for (const a of agents) {
+                    a.x += a.dir * a.spd;
+                    if (a.x <= 8) { a.x = 8; a.dir = 1; } else if (a.x >= maxX) { a.x = maxX; a.dir = -1; }
+                    a.jp += a.js;
+                    a.el.style.transform = `translate(${a.x}px,${-Math.abs(Math.sin(a.jp)) * a.jh}px) scaleX(${a.dir})`;
                 }
-                requestAnimationFrame(updateMiniKs);
-            }
-            requestAnimationFrame(updateMiniKs);
+            });
         }
 
-        /* =========================================================
-           2.45. STICKMAN NGƯỜI NHỆN BẮN TƠ ĐU DÂY QUA LẠI Ở GÓC TRÊN
-           ========================================================= */
-        let spiderSwingStarted = false;
         function startSpiderManSwing() {
-            const layer = document.getElementById('spiderSwingLayer');
-            const canvas = document.getElementById('spiderSwingCanvas');
-            const hero = document.getElementById('spiderStickman');
-            if (!layer || !canvas || !hero || spiderSwingStarted) return;
-            spiderSwingStarted = true;
+            if (spiderStarted) return; spiderStarted = true;
+            const layer = $('spiderSwingLayer'), canvas = $('spiderSwingCanvas'), hero = $('spiderStickman');
             layer.classList.add('show');
-
             const ctx = canvas.getContext('2d');
-            let w = canvas.width = window.innerWidth;
-            let h = canvas.height = window.innerHeight;
-            window.addEventListener('resize', () => {
-                w = canvas.width = window.innerWidth;
-                h = canvas.height = window.innerHeight;
-            });
+            const syncSize = () => { canvas.width = vw; canvas.height = vh; };
+            syncSize(); window.addEventListener('resize', syncSize);
 
-            // Logic: bắn tơ -> đu 1 đoạn cong -> thả tơ -> bắn tơ tiếp từ trái sang phải rồi khuất hẳn, sau đó quay lại từ phải sang trái
-            let dir = 1;          // 1: trái -> phải, -1: phải -> trái
-            let segIndex = 0;     // Mỗi lượt ngang gồm 3 nhịp bắn tơ
-            let segProgress = 0;  // 0 -> 1 cho 1 nhịp (0->0.72: đang bám tơ đu, 0.72->1: thả tơ bay sang nhịp kế)
-            const totalSegs = 3;
+            let dir = 1, segIdx = 0, segProg = 0, totalSegs = 3;
+            activeUpdaters.push(() => {
+                segProg += 0.028;
+                if (segProg >= 1) { segProg = 0; if (++segIdx >= totalSegs) { segIdx = 0; dir *= -1; } }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            function swingLoop() {
-                segProgress += 0.0115;
-                if (segProgress >= 1) {
-                    segProgress = 0;
-                    segIndex++;
-                    if (segIndex >= totalSegs) {
-                        segIndex = 0;
-                        dir *= -1;
-                    }
-                }
+                const hw = hero.offsetWidth || 78, hh = hero.offsetHeight || 102, ropeLen = Math.min(vh * 0.25, 195);
+                const startX = dir === 1 ? -hw - 40 : vw + hw + 40, endX = dir === 1 ? vw + hw + 40 : -hw - 40;
+                const segW = (endX - startX) / totalSegs, segStartX = startX + segIdx * segW;
+                const anchorX = segStartX + segW * 0.55, anchorY = -12;
+                const attached = segProg < 0.72, u = attached ? segProg / 0.72 : (segProg - 0.72) / 0.28;
 
-                ctx.clearRect(0, 0, w, h);
-
-                const heroW = hero.offsetWidth || 78;
-                const heroH = hero.offsetHeight || 102;
-                const ropeLen = Math.min(h * 0.25, 195);
-
-                // Chia quãng đường ngang (ngoài mép trái -> ngoài mép phải) thành 3 điểm neo tơ
-                const startX = dir === 1 ? -heroW - 40 : w + heroW + 40;
-                const endX = dir === 1 ? w + heroW + 40 : -heroW - 40;
-                const span = endX - startX;
-                const segW = span / totalSegs;
-
-                const segStartX = startX + segIndex * segW;
-                const anchorX = segStartX + segW * 0.55;
-                const anchorY = -12;
-
-                // Góc đu theo dạng con lắc đi tới
-                const isAttached = segProgress < 0.72;
-                const u = isAttached ? (segProgress / 0.72) : ((segProgress - 0.72) / 0.28);
-
-                let centerX, centerY, tiltDeg;
-                if (isAttached) {
-                    const angle = (-0.72 + u * 1.44) * dir;
-                    centerX = anchorX + Math.sin(angle) * ropeLen * 0.92;
-                    centerY = anchorY + Math.cos(angle) * ropeLen * 0.78 + 38;
-                    tiltDeg = -angle * 32;
+                let cx, cy, tilt;
+                if (attached) {
+                    const ang = (-0.72 + u * 1.44) * dir;
+                    cx = anchorX + Math.sin(ang) * ropeLen * 0.92;
+                    cy = anchorY + Math.cos(ang) * ropeLen * 0.78 + 38;
+                    tilt = -ang * 32;
                 } else {
-                    // Thả tơ bay vòng cung ngắn để chuẩn bị bắn sợi tơ tiếp theo
-                    const releaseAngle = 0.72 * dir;
-                    const rx = anchorX + Math.sin(releaseAngle) * ropeLen * 0.92;
-                    const ry = anchorY + Math.cos(releaseAngle) * ropeLen * 0.78 + 38;
-                    const nextAnchorX = segStartX + segW + segW * 0.55;
-                    const nextStartAngle = -0.72 * dir;
-                    const nx = nextAnchorX + Math.sin(nextStartAngle) * ropeLen * 0.92;
-                    const ny = anchorY + Math.cos(nextStartAngle) * ropeLen * 0.78 + 38;
-
-                    centerX = rx + (nx - rx) * u;
-                    centerY = ry + (ny - ry) * u - Math.sin(u * Math.PI) * 38;
-                    tiltDeg = dir * (22 - u * 44);
+                    const rA = 0.72 * dir, rx = anchorX + Math.sin(rA) * ropeLen * 0.92, ry = anchorY + Math.cos(rA) * ropeLen * 0.78 + 38;
+                    const nAX = segStartX + segW + segW * 0.55, nSA = -0.72 * dir;
+                    const nx = nAX + Math.sin(nSA) * ropeLen * 0.92, ny = anchorY + Math.cos(nSA) * ropeLen * 0.78 + 38;
+                    cx = rx + (nx - rx) * u; cy = ry + (ny - ry) * u - Math.sin(u * Math.PI) * 38; tilt = dir * (22 - u * 44);
                 }
-
-                // Chỉ vẽ sợi tơ khi đang bám tơ đu
-                if (isAttached) {
-                    const handX = centerX + dir * (heroW * 0.34);
-                    const handY = centerY - heroH * 0.24;
-
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.moveTo(anchorX, anchorY);
-                    ctx.lineTo(handX, handY);
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
-                    ctx.lineWidth = 2.2;
-                    ctx.shadowColor = 'rgba(255, 255, 255, 0.75)';
-                    ctx.shadowBlur = 6;
-                    ctx.stroke();
-                    ctx.restore();
+                if (attached) {
+                    ctx.save(); ctx.beginPath(); ctx.moveTo(anchorX, anchorY); ctx.lineTo(cx + dir * hw * 0.34, cy - hh * 0.24);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.94)'; ctx.lineWidth = 2.2; ctx.shadowColor = 'rgba(255,255,255,0.75)'; ctx.shadowBlur = 6; ctx.stroke(); ctx.restore();
                 }
-
-                hero.style.transform = `translate(${centerX - heroW / 2}px, ${centerY - heroH / 2}px) scaleX(${dir}) rotate(${tiltDeg * dir}deg)`;
-                requestAnimationFrame(swingLoop);
-            }
-            requestAnimationFrame(swingLoop);
-        }
-
-        /* =========================================================
-           2.5. HIỆU ỨNG GÕ TỪNG CHỮ CÁI LỜI CHÚC VÀNG NEON LẤP LÁNH
-           ========================================================= */
-        const neonWishMessage = "Giáng sinh vui vẻ nha bbi 🎄❤️ Chúc mi có một mùa Noel thật ấm áp, luôn vui vẻ và gặp thật nhiều điều tốt đẹp. Mong rằng mọi muộn phiền, mệt mỏi của năm cũ sẽ được gác lại phía sau, để mi có thể đón một năm mới thật nhiều niềm vui, may mắn và hạnh phúc. Cảm ơn bbi vì đã xuất hiện và trở thành một điều đặc biệt trong những ngày vừa qua. Mong rằng năm mới sẽ dịu dàng với mi hơn, mọi điều mi mong muốn đều sẽ dần trở thành hiện thực. Chúc bbi luôn bình an, mạnh khỏe và lúc nào cũng giữ được nụ cười trên môi. Hy vọng trong năm tới, chúng ta vẫn sẽ luôn ở bên, đồng hành cùng nhau qua thật nhiều niềm vui và cả những khó khăn nhé. Merry Christmas! ❤️";
-        let wishTypingTimer = null;
-
-        function startNeonWishTyping() {
-            const box = document.getElementById('neonWishBox');
-            if (!box) return;
-            if (wishTypingTimer) clearInterval(wishTypingTimer);
-
-            box.classList.add('show');
-            const chars = Array.from(neonWishMessage);
-            let i = 0;
-
-            box.innerHTML = '<span id="neonWishText"></span><span class="wish-cursor" id="wishCursor"></span>';
-            const textEl = document.getElementById('neonWishText');
-            const cursorEl = document.getElementById('wishCursor');
-
-            wishTypingTimer = setInterval(() => {
-                if (i < chars.length) {
-                    textEl.textContent += chars[i];
-                    box.scrollTop = box.scrollHeight;
-                    i++;
-                } else {
-                    clearInterval(wishTypingTimer);
-                    if (cursorEl) cursorEl.style.display = 'none';
-                }
-            }, 42);
-        }
-
-        /* =========================================================
-           3. ĐIỀU KHIỂN NHẠC NỀN (nhac.mp3) & KHUNG PHÁT NHẠC (nhac2.mp3)
-           ========================================================= */
-        const bgMusic = document.getElementById('bgMusic');
-        const musicBtn = document.getElementById('musicBtn');
-
-        function toggleMusic() {
-            if (!bgMusic) return;
-            if (bgMusic.paused) {
-                bgMusic.play().then(() => {
-                    if (musicBtn) musicBtn.textContent = '🎵';
-                }).catch(() => {});
-            } else {
-                bgMusic.pause();
-                if (musicBtn) musicBtn.textContent = '🔇';
-            }
-        }
-
-        if (musicBtn) {
-            musicBtn.addEventListener('click', toggleMusic);
-        }
-
-        const specialMusic = document.getElementById('specialMusic');
-        const specialPlayPause = document.getElementById('specialPlayPause');
-        const specialPlayIcon = document.getElementById('specialPlayIcon');
-        const specialPauseIcon = document.getElementById('specialPauseIcon');
-        const specialSeek = document.getElementById('specialSeek');
-        const specialCurrent = document.getElementById('specialCurrent');
-        const specialDuration = document.getElementById('specialDuration');
-        const specialBack = document.getElementById('specialBack');
-        const specialForward = document.getElementById('specialForward');
-        const specialVolume = document.getElementById('specialVolume');
-        let wasBgPlayingBeforeSpecial = false;
-
-        function formatTime(sec) {
-            if (!isFinite(sec) || sec < 0) return '0:00';
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${m}:${String(s).padStart(2, '0')}`;
-        }
-
-        function setSpecialPlayingUI(playing) {
-            if (!specialPlayIcon || !specialPauseIcon) return;
-            specialPlayIcon.classList.toggle('hidden', playing);
-            specialPauseIcon.classList.toggle('hidden', !playing);
-        }
-
-        if (specialMusic && specialPlayPause) {
-            specialMusic.addEventListener('loadedmetadata', () => {
-                if (specialDuration) specialDuration.textContent = formatTime(specialMusic.duration);
+                hero.style.transform = `translate(${cx - hw / 2}px,${cy - hh / 2}px) scaleX(${dir}) rotate(${tilt * dir}deg)`;
             });
-            specialMusic.addEventListener('timeupdate', () => {
-                if (specialCurrent) specialCurrent.textContent = formatTime(specialMusic.currentTime);
-                if (specialSeek && specialMusic.duration) {
-                    specialSeek.value = (specialMusic.currentTime / specialMusic.duration) * 100;
-                }
-            });
-            specialMusic.addEventListener('ended', () => {
-                setSpecialPlayingUI(false);
-                if (specialSeek) specialSeek.value = 0;
-                if (wasBgPlayingBeforeSpecial && bgMusic) {
-                    bgMusic.play().then(() => {
-                        if (musicBtn) musicBtn.textContent = '🎵';
-                    }).catch(() => {});
-                }
-            });
-            specialPlayPause.addEventListener('click', () => {
-                if (specialMusic.paused) {
-                    wasBgPlayingBeforeSpecial = bgMusic ? !bgMusic.paused : false;
-                    if (bgMusic && !bgMusic.paused) {
-                        bgMusic.pause();
-                        if (musicBtn) musicBtn.textContent = '🔇';
-                    }
-                    specialMusic.play().then(() => setSpecialPlayingUI(true)).catch(() => {});
-                } else {
-                    specialMusic.pause();
-                    setSpecialPlayingUI(false);
-                    if (wasBgPlayingBeforeSpecial && bgMusic) {
-                        bgMusic.play().then(() => {
-                            if (musicBtn) musicBtn.textContent = '🎵';
-                        }).catch(() => {});
-                    }
-                }
-            });
-            if (specialSeek) {
-                specialSeek.addEventListener('input', () => {
-                    if (specialMusic.duration) {
-                        specialMusic.currentTime = (specialSeek.value / 100) * specialMusic.duration;
-                    }
-                });
-            }
-            if (specialBack) {
-                specialBack.addEventListener('click', () => {
-                    specialMusic.currentTime = Math.max(0, specialMusic.currentTime - 10);
-                });
-            }
-            if (specialForward) {
-                specialForward.addEventListener('click', () => {
-                    if (specialMusic.duration) {
-                        specialMusic.currentTime = Math.min(specialMusic.duration, specialMusic.currentTime + 10);
-                    }
-                });
-            }
-            if (specialVolume) {
-                specialVolume.addEventListener('input', () => {
-                    specialMusic.volume = Number(specialVolume.value);
-                });
-            }
         }
 
-        /* =========================================================
-           4. KIỂM TRA MẬT KHẨU "Phùng Thị Hải Yến"
-           ========================================================= */
-        const passForm = document.getElementById('passForm');
-        const nameInput = document.getElementById('nameInput');
-        const messageText = document.getElementById('messageText');
-        const page1 = document.getElementById('page1');
-        const page2 = document.getElementById('page2');
+        /* MỞ / ĐÓNG BỨC THƯ KHI BẤM VÀO SPIDER-MAN */
+        const letterModal = $('letterModal');
+        const letterContent = $('letterContent');
+        letterContent.textContent = WISH_MSG;
 
-        passForm.addEventListener('submit', (e) => {
+        function openLetter() {
+            letterModal.classList.add('open');
+        }
+        function closeLetter() {
+            letterModal.classList.remove('open');
+        }
+
+        $('spiderStickman').addEventListener('click', openLetter);
+        $('spiderStickman').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLetter(); }
+        });
+        $('closeLetterBtn').addEventListener('click', closeLetter);
+        $('closeLetterBtnBottom').addEventListener('click', closeLetter);
+        letterModal.addEventListener('click', (e) => {
+            if (e.target === letterModal) closeLetter();
+        });
+
+        /* ĐIỀU KHIỂN NHẠC */
+        const bgMusic = $('bgMusic'), musicBtn = $('musicBtn');
+        const spMusic = $('specialMusic'), spPlay = $('specialPlayPause'), spPlayIcon = $('specialPlayIcon'), spPauseIcon = $('specialPauseIcon');
+        const spSeek = $('specialSeek'), spCur = $('specialCurrent'), spDur = $('specialDuration'), spVol = $('specialVolume');
+        let wasBgPlaying = false;
+
+        const fmtTime = s => (!isFinite(s) || s < 0) ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+        const setSpUI = playing => { spPlayIcon.classList.toggle('hidden', playing); spPauseIcon.classList.toggle('hidden', !playing); };
+        const resumeBgIfNeeded = () => { if (wasBgPlaying) bgMusic.play().then(() => musicBtn.textContent = '🎵').catch(() => {}); };
+
+        musicBtn.addEventListener('click', () => {
+            if (bgMusic.paused) bgMusic.play().then(() => musicBtn.textContent = '🎵').catch(() => {});
+            else { bgMusic.pause(); musicBtn.textContent = '🔇'; }
+        });
+
+        spMusic.addEventListener('loadedmetadata', () => spDur.textContent = fmtTime(spMusic.duration));
+        spMusic.addEventListener('timeupdate', () => {
+            spCur.textContent = fmtTime(spMusic.currentTime);
+            if (spMusic.duration) spSeek.value = (spMusic.currentTime / spMusic.duration) * 100;
+        });
+        spMusic.addEventListener('ended', () => { setSpUI(false); spSeek.value = 0; resumeBgIfNeeded(); });
+        spPlay.addEventListener('click', () => {
+            if (spMusic.paused) {
+                wasBgPlaying = !bgMusic.paused;
+                if (wasBgPlaying) { bgMusic.pause(); musicBtn.textContent = '🔇'; }
+                spMusic.play().then(() => setSpUI(true)).catch(() => {});
+            } else { spMusic.pause(); setSpUI(false); resumeBgIfNeeded(); }
+        });
+        spSeek.addEventListener('input', () => { if (spMusic.duration) spMusic.currentTime = (spSeek.value / 100) * spMusic.duration; });
+        $('specialBack').addEventListener('click', () => spMusic.currentTime = Math.max(0, spMusic.currentTime - 10));
+        $('specialForward').addEventListener('click', () => { if (spMusic.duration) spMusic.currentTime = Math.min(spMusic.duration, spMusic.currentTime + 10); });
+        spVol.addEventListener('input', () => spMusic.volume = Number(spVol.value));
+
+        /* ĐĂNG NHẬP TRANG 1 */
+        $('passForm').addEventListener('submit', e => {
             e.preventDefault();
-            const val = nameInput.value.trim();
-
-            if (val === 'Phùng Thị Hải Yến' || val === 'phùng thị hải yến') {
-                messageText.textContent = 'Giỏi lắm';
-                messageText.className = 'mt-3 min-h-[22px] text-sm font-bold text-emerald-300 drop-shadow';
-
-                // Tự động bật nhạc nền nhac.mp3 khi mở khóa thành công
-                if (bgMusic && bgMusic.paused) {
-                    bgMusic.play().then(() => {
-                        if (musicBtn) musicBtn.textContent = '🎵';
-                    }).catch(() => {});
-                }
+            const val = $('nameInput').value.trim().toLowerCase(), msg = $('messageText');
+            if (val === 'phùng thị hải yến') {
+                msg.textContent = 'Giỏi lắm';
+                msg.className = 'mt-3 min-h-[22px] text-sm font-bold text-emerald-300 drop-shadow';
+                if (bgMusic.paused) bgMusic.play().then(() => musicBtn.textContent = '🎵').catch(() => {});
 
                 setTimeout(() => {
                     isDissolving = true;
-
-                    // Cho Stickman K rời khỏi bảng nhập họ tên trước khi chuyển sang Trang 2
-                    const stickman = document.getElementById('stickmanK');
-                    const webLine = document.getElementById('spiderWebLine');
-                    if (stickman && webLine) {
-                        // Bước 1: Cho chú Stickman K rơi thẳng xuống đất tại chỗ (không trượt về trái)
-                        stickman.classList.remove('is-sitting');
-                        stickman.classList.add('is-dropped');
-
-                        // Bước 2: Chờ chú K chạm hẳn xuống đất rồi sợi tơ mới bắn ra dính đúng vào giữa thân người rồi kéo vô
-                        setTimeout(() => {
-                            const rect = stickman.getBoundingClientRect();
-                            // Dùng bottom để bám chuẩn theo vị trí thấp dưới đất của chú K
-                            const targetBottom = parseFloat(getComputedStyle(stickman).bottom) || (window.innerHeight * 0.045);
-                            const bodyMidY = window.innerHeight - targetBottom - rect.height * 0.42;
-                            const targetW = Math.max(80, rect.left + rect.width * 0.56);
-
-                            webLine.style.top = `${bodyMidY}px`;
-                            webLine.classList.remove('pull-back');
-                            webLine.classList.add('show');
-                            void webLine.offsetWidth;
-                            webLine.style.width = `${targetW}px`;
-
-                            setTimeout(() => {
-                                stickman.classList.add('is-pulled');
-                                webLine.classList.add('pull-back');
-                                setTimeout(() => {
-                                    stickman.classList.remove('is-dropped', 'is-pulled');
-                                    webLine.classList.remove('show', 'pull-back');
-                                }, 720);
-                            }, 300);
-                        }, 420);
-                    } else if (stickman) {
-                        stickman.classList.remove('is-sitting');
-                    }
-
-                    page1.classList.remove('page-visible');
-                    page1.classList.add('page-hidden');
+                    const stickman = $('stickmanK'), webLine = $('spiderWebLine');
+                    stickman.classList.remove('is-sitting'); stickman.classList.add('is-dropped');
 
                     setTimeout(() => {
-                        page2.classList.remove('page-hidden');
-                        page2.classList.add('page-visible');
-                        buildCuteTree();
-                    }, 550);
+                        const rect = stickman.getBoundingClientRect();
+                        const targetBot = parseFloat(getComputedStyle(stickman).bottom) || (vh * 0.045);
+                        const bodyMidY = vh - targetBot - rect.height * 0.42;
+
+                        // Lần 1: Bắn tơ hơi cao và hụt khỏi chú Stickman K
+                        webLine.style.top = `${bodyMidY - 58}px`;
+                        webLine.classList.remove('pull-back'); webLine.classList.add('show');
+                        void webLine.offsetWidth;
+                        webLine.style.width = `${Math.max(70, rect.left - 18)}px`;
+
+                        setTimeout(() => {
+                            // Thu sợi tơ bắn hụt về
+                            webLine.classList.add('pull-back');
+                            setTimeout(() => {
+                                webLine.classList.remove('show', 'pull-back');
+                                webLine.style.width = '0px';
+
+                                // Lần 2: Bắn tơ chuẩn xác dính lấy thân chú Stickman K rồi kéo vào trái
+                                setTimeout(() => {
+                                    webLine.style.top = `${bodyMidY}px`;
+                                    webLine.classList.add('show');
+                                    void webLine.offsetWidth;
+                                    webLine.style.width = `${Math.max(80, rect.left + rect.width * 0.56)}px`;
+
+                                    setTimeout(() => {
+                                        stickman.classList.add('is-pulled'); webLine.classList.add('pull-back');
+                                        setTimeout(() => {
+                                            stickman.classList.remove('is-dropped', 'is-pulled');
+                                            webLine.classList.remove('show', 'pull-back');
+                                        }, 720);
+                                    }, 300);
+                                }, 180);
+                            }, 520);
+                        }, 300);
+                    }, 420);
+
+                    $('page1').classList.replace('page-visible', 'page-hidden');
+                    setTimeout(() => { $('page2').classList.replace('page-hidden', 'page-visible'); buildCuteTree(); }, 550);
                 }, 800);
             } else {
-                messageText.textContent = 'Nhập sai rồi bà cố ơi, lại đê';
-                messageText.className = 'mt-3 min-h-[22px] text-sm font-bold text-rose-400';
-                passForm.classList.remove('shake');
-                void passForm.offsetWidth;
-                passForm.classList.add('shake');
-                nameInput.focus();
+                msg.textContent = 'Nhập sai rồi bà cố ơi, lại đê';
+                msg.className = 'mt-3 min-h-[22px] text-sm font-bold text-rose-400';
+                $('passForm').classList.remove('shake'); void $('passForm').offsetWidth; $('passForm').classList.add('shake');
+                $('nameInput').focus();
             }
         });
 
-        window.addEventListener('resize', () => {
-            resizeSnow();
-            resizeTree();
+        let resizeTimer;
+        window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resizeCanvases, 150); });
+        window.onload = () => { resizeCanvases(); masterLoop(); };
+    </script>
+
+    <!-- Kết nối lưu trữ trực tuyến cho mục Bình luận / Lời nhắn -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const commentBtn = document.getElementById('commentBtn');
+        const commentModal = document.getElementById('commentModal');
+        const closeCommentBtn = document.getElementById('closeCommentBtn');
+        const commentForm = document.getElementById('commentForm');
+        const commentAuthor = document.getElementById('commentAuthor');
+        const commentInput = document.getElementById('commentInput');
+        const commentStatus = document.getElementById('commentStatus');
+        const commentList = document.getElementById('commentList');
+
+        commentBtn.addEventListener('click', () => commentModal.classList.add('open'));
+        closeCommentBtn.addEventListener('click', () => commentModal.classList.remove('open'));
+        commentModal.addEventListener('click', (e) => {
+            if (e.target === commentModal) commentModal.classList.remove('open');
         });
 
-        window.onload = function () {
-            resizeSnow();
-            resizeTree();
-            animate();
-        };
+        const escapeHtml = (str) => str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+        function renderComments(items) {
+            if (!items.length) {
+                commentList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Chưa có lời nhắn nào. Hãy là người đầu tiên gửi nhé! 🎄</p>';
+                return;
+            }
+            commentList.innerHTML = items.map(c => {
+                const timeText = c.createdAt ? new Date(c.createdAt).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' }) : '';
+                return `
+                    <div class="rounded-xl bg-slate-800/75 border border-sky-400/20 p-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-bold text-amber-300">${escapeHtml(c.author || 'Ẩn danh')}</span>
+                            <span class="text-[10px] text-slate-400">${escapeHtml(timeText)}</span>
+                        </div>
+                        <p class="text-sm text-slate-100 whitespace-pre-wrap break-words">${escapeHtml(c.text || '')}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        if (firebaseConfig) {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+            let currentUser = null;
+
+            (async () => {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                    if (!currentUser) return;
+
+                    const commentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+                    onSnapshot(commentsRef, (snapshot) => {
+                        const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        renderComments(items);
+                    }, () => {
+                        commentStatus.textContent = 'Không tải được bình luận.';
+                        commentStatus.className = 'text-xs font-medium text-rose-400 min-h-[16px]';
+                    });
+
+                    commentForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        if (!currentUser) return;
+                        const text = commentInput.value.trim();
+                        if (!text) {
+                            commentStatus.textContent = 'Nhập nội dung trước khi gửi nha!';
+                            commentStatus.className = 'text-xs font-medium text-rose-400 min-h-[16px]';
+                            return;
+                        }
+                        const author = commentAuthor.value.trim() || 'Ẩn danh';
+                        commentStatus.textContent = 'Đang gửi...';
+                        commentStatus.className = 'text-xs font-medium text-sky-300 min-h-[16px]';
+                        try {
+                            await addDoc(commentsRef, { author, text, createdAt: Date.now() });
+                            commentInput.value = '';
+                            commentStatus.textContent = 'Đã gửi lời nhắn thành công! 💌';
+                            commentStatus.className = 'text-xs font-medium text-emerald-300 min-h-[16px]';
+                        } catch (err) {
+                            commentStatus.textContent = 'Gửi thất bại, thử lại nhé.';
+                            commentStatus.className = 'text-xs font-medium text-rose-400 min-h-[16px]';
+                        }
+                    });
+                } catch (err) {
+                    commentStatus.textContent = 'Chưa kết nối được máy chủ lưu trữ.';
+                    commentStatus.className = 'text-xs font-medium text-rose-400 min-h-[16px]';
+                }
+            })();
+        } else {
+            commentStatus.textContent = 'Cần cấu hình lưu trữ để đồng bộ bình luận.';
+            commentStatus.className = 'text-xs font-medium text-amber-300 min-h-[16px]';
+        }
     </script>
 </body>
 </html>
