@@ -1020,7 +1020,14 @@
                     }, 420);
 
                     $('page1').classList.replace('page-visible', 'page-hidden');
-                    setTimeout(() => { $('page2').classList.replace('page-hidden', 'page-visible'); buildCuteTree(); }, 550);
+                    setTimeout(() => {
+                        $('page2').classList.replace('page-hidden', 'page-visible');
+                        // Vừa vào Trang 2 là phát nhạc nhac.mp3 luôn
+                        if (bgMusic.paused) {
+                            bgMusic.play().then(() => musicBtn.textContent = '🎵').catch(() => {});
+                        }
+                        buildCuteTree();
+                    }, 550);
                 }, 800);
             } else {
                 msg.textContent = 'Nhập sai rồi bà cố ơi, lại đê';
