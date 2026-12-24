@@ -389,10 +389,10 @@
 
     <div id="page1" class="page-layer page-visible z-20 flex flex-col items-center justify-end pb-20 sm:pb-24 px-4">
         <form id="passForm" class="glass-box w-full max-w-md rounded-2xl p-5 sm:p-6 text-center">
-            <label for="nameInput" class="block text-sm font-semibold tracking-wide text-sky-200 mb-3">Nhập Họ và Tên</label>
+            <label for="dateInput" class="block text-sm font-semibold tracking-wide text-sky-200 mb-3">Chọn Ngày - Tháng - Năm</label>
             <div class="flex items-center gap-2">
-                <input id="nameInput" type="text" autocomplete="off" placeholder="Nhập Họ và Tên..."
-                    class="flex-1 rounded-xl bg-slate-950/75 border border-sky-400/40 px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/40 transition" />
+                <input id="dateInput" type="date"
+                    class="flex-1 rounded-xl bg-slate-950/75 border border-sky-400/40 px-4 py-2.5 text-white [color-scheme:dark] focus:outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/40 transition" />
                 <button type="submit"
                     class="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold px-5 py-2.5 shadow-lg transition active:scale-95 cursor-pointer">
                     Mở
@@ -886,7 +886,7 @@
 
             let dir = 1, segIdx = 0, segProg = 0, totalSegs = 3;
             activeUpdaters.push(() => {
-                segProg += 0.017;
+                segProg += 0.011;
                 if (segProg >= 1) { segProg = 0; if (++segIdx >= totalSegs) { segIdx = 0; dir *= -1; } }
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -974,8 +974,8 @@
         /* ĐĂNG NHẬP TRANG 1 */
         $('passForm').addEventListener('submit', e => {
             e.preventDefault();
-            const val = $('nameInput').value.trim().toLowerCase(), msg = $('messageText');
-            if (val === 'phùng thị hải yến') {
+            const val = $('dateInput').value, msg = $('messageText');
+            if (val === '2026-12-24') {
                 msg.textContent = 'Giỏi lắm';
                 msg.className = 'mt-3 min-h-[22px] text-sm font-bold text-emerald-300 drop-shadow';
 
@@ -1033,7 +1033,7 @@
                 msg.textContent = 'Nhập sai rồi bà cố ơi, lại đê';
                 msg.className = 'mt-3 min-h-[22px] text-sm font-bold text-rose-400';
                 $('passForm').classList.remove('shake'); void $('passForm').offsetWidth; $('passForm').classList.add('shake');
-                $('nameInput').focus();
+                $('dateInput').focus();
             }
         });
 
